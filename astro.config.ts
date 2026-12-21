@@ -39,6 +39,11 @@ export default defineConfig({
           items: engineering,
         },
         {
+          label: "게임 기획",
+          collapsed: true,
+          items: [{ autogenerate: { directory: "game" } }],
+        },
+        {
           label: "Case Studies",
           items: [
             {

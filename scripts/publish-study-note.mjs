@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 import { publishExam } from './publish-exam.mjs';
 
-export const categories = ['js', 'algorithm', 'fe', 'browser', 'cs', 'network', 'server-side', 'ai', 'tip', 'project'];
+export const categories = ['js', 'algorithm', 'fe', 'browser', 'cs', 'network', 'server-side', 'ai', 'tip', 'project', 'game'];
 
 export async function prepareNote(input) {
   const { category, slug, title, description, body } = input;
@@ -64,7 +64,7 @@ export async function saveNote(input, root = process.cwd()) {
 
 export async function deleteNote(input, root = process.cwd()) {
   const { category, slug, extension, sha } = input;
-  if (![...categories, 'retrospect', 'game'].includes(category)
+  if (![...categories, 'retrospect'].includes(category)
     || typeof slug !== 'string' || !/^[a-z0-9][a-z0-9_-]{0,99}$/.test(slug)
     || !['md', 'mdx'].includes(extension)
     || typeof sha !== 'string' || !/^[a-f0-9]{40}$/.test(sha)) {
