@@ -1,0 +1,228 @@
+---
+import { library } from "../data/navigation";
+import { exams } from "../data/exams";
+import { getRecords } from "../utils/records";
+
+const { development, retrospectives } = await getRecords();
+const article = ({ id, data }: typeof development[number]) => ({
+  title: data.title,
+  href: `/${id}/`,
+  detail: data.updatedAt?.toISOString().slice(0,10).replaceAll("-","."),
+});
+const volumes = [
+  { ...library.development, items: development.map(article) },
+  { ...library.retrospectives, items: retrospectives.map(article) },
+  { ...library.exams, items: exams.map(({ slug, exam }) => ({
+    title: exam.title, href: `/exams/${slug}/`, detail: `${exam.questions.length}문항`,
+  })) },
+];
+const size = 4;
+---
+<div class="book">
+  <div class="frontispiece">
+    <div class="ribbon"></div>
+    <span class="ornament" aria-hidden="true">✦</span>
+    <h2>{volumes[0].label}</h2>
+    <svg viewBox="0 0 300 184" aria-hidden="true" class="print">
+      <defs>
+        <path id="fir" d="M0 0l-8 19 4-2-8 14 6-2-10 17 13-3v10h6V43l13 3-10-17 6 2-8-14 4 2Z"/>
+        <clipPath id="forest-print"><path d="M5 149Q150 -137 295 149Q150 210 5 149"/></clipPath>
+      </defs>
+      <g clip-path="url(#forest-print)">
+        <circle fill="#d89452" cx="156" cy="77" r="32"/>
+        <path fill="#d8b078" d="M0 74L69 59 90 72 115 67 171 95 202 78 221 81 300 52V180H0Z"/>
+        <path fill="#aa7950" d="M0 65L107 110 128 103 151 110 213 84 235 89 300 72V180H0Z"/>
+        <path fill="#785342" d="M0 113L68 87 164 142 255 92 300 106V180H0Z"/>
+        {Array.from({length:22},(_,i)=><use href="#fir" fill="#79533c" transform={`translate(${i*14} ${79+Math.sin(i*.15)*52-i%4*4}) scale(.52)`}/>)}
+        <g fill="#513e32" stroke="#513e32" stroke-width="2">
+          <path d="M110 139V111L134 91H169L192 112V143Z" fill="#d3a169"/>
+          <path d="M102 114L133 87H169L199 115H157L133 95L107 116Z"/>
+          <path d="M164 94V78H174V100M128 140V117H138V140"/>
+          <path fill="#ffcd69" d="M161 121H178V133H161ZM170 121V133M161 127H178"/>
+          <path d="M170 75Q180 72 173 65T180 53" fill="none" stroke-width="1.4"/>
+          <path d="M0 126Q90 145 139 135T300 135V184H0Z"/>
+        </g>
+        {Array.from({length:10},(_,i)=><use href="#fir" fill="#513e32" transform={`translate(${i<5?i*19+12:286-(i-5)*19} ${65+(i%5)*7+(i%3)*9}) scale(${1.65-(i%5)*.13})`}/>)}
+        <path fill="#f6d899" d="M131 136C85 157 197 147 118 181L174 181C228 146 103 153 136 136Z"/>
+      </g>
+      <path fill="none" stroke="#805038" stroke-width="1.4" d="M54 58q6 0 9 5 1-6 9-8M84 40q7 0 10 5 3-6 10-6M213 60q5-1 8 4 1-5 7-7"/>
+    </svg>
+    <a class="all" href={volumes[0].link}>전체 보기 ↗</a>
+  </div>
+  <nav class="leaves" aria-label="도서관 책장">
+    <header>
+      {volumes.map(({label,link},i) => (
+        <button type="button" aria-pressed={i===0 ? "true" : "false"} data-href={link}>{label}</button>
+      ))}
+    </header>
+    {volumes.map(({label,items},volume) => (
+      <div class="sheets" aria-label={label} role="group" hidden={volume!==0}>
+        {Array.from({length: Math.ceil(items.length/size)},(_,i) => (
+          <ol hidden={i!==0} start={i*size+1}>
+            {items.slice(i*size,(i+1)*size).map(({title,href,detail},j)=>(
+              <li><a href={href}>
+                <span aria-hidden="true">{String(i*size+j+1).padStart(2,"0")}</span>
+                <div>{title}{detail && <small>{detail}</small>}</div>
+              </a></li>
+            ))}
+          </ol>
+        ))}
+        {!items.length && <p>아직 등록된 기록이 없습니다.</p>}
+      </div>
+    ))}
+    <footer>
+      <button type="button" aria-label="이전 페이지" disabled>←</button>
+      <output aria-live="polite">{development.length ? 1 : 0} / {Math.ceil(development.length / size)}</output>
+      <a class="all" href={volumes[0].link}>전체 보기 ↗</a>
+      <button type="button" aria-label="다음 페이지" disabled={development.length<=size}>→</button>
+    </footer>
+  </nav>
+</div>
+
+<script>
+  const book = document.querySelector<HTMLElement>(".forest .book");
+  if (book) {
+    const choices = book.querySelectorAll<HTMLButtonElement>("header button");
+    const volumes = book.querySelectorAll<HTMLElement>(".sheets");
+    const [prev,next] = book.querySelectorAll<HTMLButtonElement>("footer button");
+    const count = book.querySelector("output")!;
+    const title = book.querySelector("h2")!;
+    let selected = 0;
+
+    function turn(delta: number) {
+      const pages = Array.from(volumes[selected].querySelectorAll("ol"));
+      const current = pages.findIndex(page => !page.hidden);
+      const index = current + delta;
+      if (delta && !pages[index]) return;
+      prev.disabled = index <= 0;
+      next.disabled = index >= pages.length-1;
+      count.value = (index+1) + " / " + pages.length;
+      if (!pages.length) return;
+      pages[current].hidden = true;
+      pages[index].hidden = false;
+      pages[index].scrollTop = 0;
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        pages[index].animate([
+          { transform:"perspective(740px) rotateY("+(-44*(delta || 1))+"deg)",opacity:0.25,filter:"brightness(.75)" },
+          { transform:"perspective(740px) rotateY(0)",opacity:1,filter:"brightness(1)" }
+        ], {duration:380,easing:"ease-out"});
+      }
+    }
+    choices.forEach((button,i) => button.addEventListener("click", () => {
+      if (selected === i) return;
+      volumes[selected].hidden = true;
+      choices[selected].setAttribute("aria-pressed","false");
+      selected = i;
+      volumes[i].hidden = false;
+      button.setAttribute("aria-pressed","true");
+      title.textContent = button.textContent;
+      for (const link of book.querySelectorAll<HTMLAnchorElement>(".all")) link.href = button.dataset.href!;
+      turn(0);
+    }));
+    prev.addEventListener("click",()=>turn(-1));
+    next.addEventListener("click",()=>turn(1));
+  }
+</script>
+
+<style>
+  .book {
+    --brown:#8a502e;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    width:min(88vw, 137dvh, 904px);
+    height:min(76dvh,560px);
+    color:#482c1f;
+    border-radius:18px;
+    padding:9px 12px 16px;
+    background:linear-gradient(96deg,#994830,#622a1c 47%,#37180e 50%,#7f3520 54%,#ae6241);
+    box-shadow:0 2px 0 #d49756 inset,0 5px #43190c,0 22px 54px #12051188;
+    box-sizing:border-box;
+    font-weight:500;
+    line-height:1.4;
+  }
+  .book a {color:inherit;}
+  .book a:hover {color:#ab401e;text-decoration:underline;text-underline-offset:4px;}
+  .frontispiece,.leaves {
+    min-height:0; min-width:0;
+    position:relative;
+    box-sizing:border-box;
+    background:linear-gradient(to right,#c59963aa,#fff0c8 6%,#ffecc4 78%,#efd6a5 92%,#b78d5c),#f6dda2;
+    border-radius:10px 25px 2px 10px / 9px 13px 9px 5px;
+    box-shadow:0 2px #c8a278,0 4px #fce6b8,0 5px #b38c5e,0 7px #edd29d,0 9px #a87543;
+  }
+  .frontispiece {
+    display:flex;align-items:center;justify-content:center;
+    flex-direction:column;gap:min(2.5dvh,22px);
+    padding:4% 6%;
+  }
+  .frontispiece::before {content:"";position:absolute;inset:5% 8%; border:1px solid #bd8d50a1;outline:1px solid #bd8d5077;outline-offset:4px;pointer-events:none;}
+  .ribbon {position:absolute;left:15%;top:-10px;background:linear-gradient(90deg,#7c2320,#c25034 50%,#91251c);width:7%;height:19%;clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);}
+  .print {width:78%;height:42%;}
+  .ornament {font-size:22px;color:#ad6e32}
+  h2 {font-size:clamp(23px,3.2vw,37px);letter-spacing:.02em;font-weight:800;margin:0;}
+  .frontispiece a,footer a {color:var(--brown);font-size:14px;font-weight:650;}
+  .leaves {
+    display:grid;
+    grid-template-rows:auto minmax(0,1fr) auto;
+    padding:min(5dvh,38px) 9% min(3dvh,25px) 10%;
+    border-radius:25px 10px 10px 1px / 13px 9px 5px 9px;
+    background:linear-gradient(90deg,#b88959,#e9cb9a 4%,#fff1d0 15%,#ffefcb 94%,#e3c18e);
+  }
+  header,footer {display:flex;align-items:center;justify-content:space-between;}
+  header {border-bottom:3px double #b78c59;gap:4px;}
+  header button {
+    border:0;background:transparent;padding:10px 2px;
+    color:#88603c;font:inherit;font-size:clamp(14px,1.6vw,17px);
+    letter-spacing:-.04em;white-space:nowrap;
+  }
+  header button:hover {color:#ac361c;}
+  header button[aria-pressed="true"] {color:#592915;font-weight:750;box-shadow:0 3px #9c3c24;}
+  li span,footer {color:var(--brown);}
+  footer a {display:none;}
+  .sheets {min-height:0;perspective:740px;}
+  /* Finish the same right-to-left turn as the leaf on the 3D desk. */
+  .book {position:relative;}
+  :global(.reading) .book::after {
+    content:"";position:absolute;inset:9px 12px 16px 50%;
+    pointer-events:none;transform-origin:left center;
+    background:linear-gradient(90deg,#d0a977,#fff3d1 12%,#ffebbf);
+    border-radius: 8px;
+    box-shadow:8px 8px 18px #68361c40;
+    animation:leaf .84s .09s both;
+  }
+  @keyframes leaf {
+    from {transform:perspective(1300px) rotateY(0);}
+    79% {opacity:1;}
+    to {transform:perspective(1300px) rotateY(-180deg);opacity:0;}
+  }
+  ol {margin:0;padding:0;list-style:none;overflow:auto;height:100%;transform-origin:left center;scrollbar-width:thin;overscroll-behavior:contain;}
+  li {min-height:25%;box-sizing:border-box;display:grid;border-bottom:1px solid #bc925957;}
+  li a {display:flex;align-items:baseline;gap:14px;align-self:center;font-size:clamp(15px,1.55vw,18px);letter-spacing:-.02em;font-weight:650;word-break:keep-all;overflow-wrap:anywhere;padding:10px 3px;}
+  li a:focus-visible {outline-offset:-2px!important;}
+  li span {flex:none;white-space:nowrap;}
+  li span, small,output {font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:.05em;}
+  small {display:block;margin-top:3px;color:#8d613f;font-weight:450;font-size:12px;}
+  footer {padding-top:6px;}
+  footer button {cursor:pointer;border:none;border-radius:50%;background:none;color:inherit;font-size:23px;width:44px;height:40px;line-height:1;}
+  footer button:disabled {opacity:.24;cursor:default;}
+  footer button:hover:enabled {background:#cf965233;}
+  @media(max-width:730px) {
+    .book {grid-template-columns:100%;width:min(89vw,445px);height:min(75dvh,560px);padding-left:7px;}
+    .leaves {padding-inline:9% 7%;}
+    .frontispiece {display:none;}
+    :global(.reading) .book::after {left:7px;}
+    header::before {content:"";position:absolute;top:-8px;left:43%;background:#a93f28;width:24px;height:clamp(18px,3.5dvh,30px);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);}
+    footer a {display:block;}
+  }
+  @media(prefers-reduced-motion:reduce) { :global(.reading) .book::after {display:none;} }
+  @media(max-height:575px) {
+    .book {width:min(85vw,790px);height:72dvh;}
+    .leaves {padding-block:7px;}
+    .ornament,small,header::before {display:none;}
+    header {font-size:16px;padding-bottom:4px;}
+    li a {padding:6px 3px;font-size:14px;}
+    footer {padding:0;}
+    footer button {height:32px;}
+    header button {padding:6px 1px;font-size:13px;}
+  }
+</style>

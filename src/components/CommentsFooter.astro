@@ -5,7 +5,7 @@ import PageViews from "./PageViews.astro";
 
 const { starlightRoute } = Astro.locals;
 const data = starlightRoute.entry.data as { title: string; nocomment?: boolean };
-const isHome = Astro.url.pathname === "/";
+const isHome = Astro.url.pathname === "/blog/";
 const isPdfOnly = Astro.url.pathname === "/about/";
 ---
 

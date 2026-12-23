@@ -1,10 +1,9 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import PracticeExam from '../../components/PracticeExam.astro';
-import { validateExam } from '../../utils/exam.mjs';
+import { exams } from '../../data/exams';
 export function getStaticPaths() {
-  return Object.entries(import.meta.glob('../../data/exams/*.json', { eager: true, import: 'default' }))
-    .map(([path, data]) => ({ params: { slug: path.split('/').pop()!.replace(/\.json$/, '') }, props: { exam: validateExam(data) } }));
+  return exams.map(({ slug, exam }) => ({ params: { slug }, props: { exam } }));
 }
 const { exam } = Astro.props;
 ---

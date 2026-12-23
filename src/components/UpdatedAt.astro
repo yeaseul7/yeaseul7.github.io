@@ -3,7 +3,7 @@ import CopyArticle from "./CopyArticle.astro";
 
 const data = Astro.locals.starlightRoute.entry.data as { updatedAt?: Date };
 const updatedAt = data.updatedAt;
-const isArticle = !["/", "/about/", "/roadmap/", "/404.html"].includes(Astro.url.pathname)
+const isArticle = !["/", "/blog/", "/retrospect/", "/about/", "/roadmap/", "/404.html"].includes(Astro.url.pathname)
   && !Astro.url.pathname.startsWith("/exams/");
 ---
 

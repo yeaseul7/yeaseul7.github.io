@@ -1,4 +1,6 @@
-import { engineering } from "./src/data/engineering";
+import { existsSync } from "node:fs";
+import { library, profileLinks } from "./src/data/navigation";
+import { developmentTopics } from "./src/data/engineering";
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 import starlightThemeNext from "starlight-theme-next";
@@ -31,44 +33,34 @@ export default defineConfig({
         PageFrame: "./src/components/BlogPageFrame.astro",
       },
       sidebar: [
-        { label: "Home", slug: "index" },
-        { label: "Roadmap", slug: "roadmap" },
-        { label: "복습 시험", link: "/exams/" },
-        {
-          label: "Engineering",
-          items: engineering,
-        },
+        { label: "예슬의 숲", slug: "index" },
         {
           label: "게임 기획",
           collapsed: true,
           items: [{ autogenerate: { directory: "game" } }],
         },
         {
-          label: "Case Studies",
+          label: library.development.label,
+          collapsed: true,
           items: [
-            {
-              label: "Troubleshooting",
-              collapsed: true,
-              items: ["fe/infinity-scroll"],
-            },
-            {
-              label: "Performance",
-              collapsed: true,
-              items: ["fe/browser-performance"],
-            },
-            {
-              label: "Architecture",
-              collapsed: true,
-              items: [{ autogenerate: { directory: "project" } }],
-            },
+            { label: "전체 기록", slug: "blog" },
+            { label: "학습 로드맵", slug: "roadmap" },
+            ...developmentTopics
+              .filter(({ directory }) =>
+                existsSync(
+                  new URL(`./src/content/docs/${directory}/`, import.meta.url),
+                ),
+              )
+              .map(({ label, directory }) => ({
+                label,
+                collapsed: true,
+                items: [{ autogenerate: { directory } }],
+              })),
           ],
         },
-        {
-          label: "Retrospective",
-          collapsed: true,
-          items: [{ autogenerate: { directory: "retrospect" } }],
-        },
-        { label: "About", slug: "about" },
+        { label: library.retrospectives.label, slug: "retrospect" },
+        library.exams,
+        { label: "이예슬", items: profileLinks },
       ],
       social: [
         {
@@ -77,24 +69,16 @@ export default defineConfig({
           label: "GitHub",
         },
         {
-          // Use a base-aware internal path so it works under /ssaong_dev_blog/
-          href: "/about/",
+          href: "/#profile",
           icon: "information",
-          label: "About Me",
+          label: "이력서 · 자기소개서",
         },
       ],
       title: "Sseong Dev",
       description:
         "Frontend 개발자 이예슬의 개발 블로그. React, TypeScript, Next.js를 주력으로 사용하며 웹 개발과 프론트엔드 기술에 대한 글을 공유합니다.",
+      favicon: "/favicon.png",
       head: [
-        {
-          tag: "link",
-          attrs: {
-            rel: "icon",
-            href: "/favicon.png",
-            type: "image/png",
-          },
-        },
         {
           tag: "link",
           attrs: {

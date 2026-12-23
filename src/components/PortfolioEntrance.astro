@@ -1,0 +1,121 @@
+---
+import waveField from "../assets/portfolio/water-field.png";
+---
+<template id="portfolio-transition">
+  <div class="water-stage" aria-hidden="true">
+    <svg width="0" height="0" focusable="false">
+      <filter id="portfolio-refraction" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feFlood flood-color="#808080" result="still" />
+        <feImage href={waveField.src} x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="wave" />
+        <feMerge result="surface"><feMergeNode in="still" /><feMergeNode in="wave" /></feMerge>
+        <feDisplacementMap in="SourceGraphic" in2="surface" xChannelSelector="R" yChannelSelector="G" scale="0" />
+      </filter>
+    </svg>
+    <iframe class="destination" title="포트폴리오 미리보기" tabindex="-1" sandbox="allow-same-origin" inert></iframe>
+  </div>
+</template>
+
+<script>
+  const template = document.querySelector<HTMLTemplateElement>("#portfolio-transition")!;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  let active = false;
+
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element) || event.defaultPrevented || event.button !== 0
+      || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest<HTMLAnchorElement>('a[href="/portfolio/"],a[href="/portfolio/#projects"],a[href="/portfolio/#intro"]');
+    if (!link || link.pathname === location.pathname || (link.target && link.target !== "_self") || motion.matches
+      || !CSS.supports("mask-image", "radial-gradient(black, transparent)")) return;
+    const destination = link.href;
+    event.preventDefault();
+    if (active) return;
+    active = true;
+
+    const rect = link.getBoundingClientRect();
+    const x = event.detail ? event.clientX : rect.left + rect.width / 2;
+    const y = event.detail ? event.clientY : rect.top + rect.height / 2;
+    const depth = 0.8;
+    const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y) / depth) + 2;
+    const stage = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    const preview = stage.querySelector("iframe")!;
+    const field = stage.querySelector("feImage")!;
+    const displacement = stage.querySelector("feDisplacementMap")!;
+    const listeners = new AbortController();
+    const options = { signal: listeners.signal };
+    const start = performance.now();
+    let revealAt = Infinity;
+    let frame = 0;
+    let navigating = false;
+
+    function cleanup() {
+      cancelAnimationFrame(frame);
+      clearTimeout(timeout);
+      listeners.abort();
+      document.documentElement.removeAttribute("data-portfolio-wave");
+      stage.remove();
+      active = false;
+    }
+    function navigate() {
+      if (navigating) return;
+      navigating = true;
+      cancelAnimationFrame(frame);
+      clearTimeout(timeout);
+      location.assign(destination);
+    }
+
+    // Only reveal a rendered destination. A slow or unavailable preview falls back to the link.
+    const timeout = window.setTimeout(navigate, 3500);
+    preview.addEventListener("load", () => {
+      if (preview.contentDocument?.querySelector("#projects")) {
+        preview.contentDocument.documentElement.dataset.theme = document.documentElement.dataset.theme;
+        clearTimeout(timeout);
+        revealAt = Math.max(start + 240, performance.now());
+      } else navigate();
+    }, { ...options, once: true });
+    preview.src = destination;
+    stage.style.setProperty("--x", x + "px");
+    stage.style.setProperty("--y", y + "px");
+    // Adding the iframe with its final URL avoids an extra entry in Back history.
+    document.body.append(stage);
+    document.documentElement.setAttribute("data-portfolio-wave", "");
+    window.addEventListener("pagehide", cleanup, options);
+    motion.addEventListener("change", navigate, options);
+    window.addEventListener("resize", navigate, options);
+    stage.addEventListener("wheel", event => event.preventDefault(), { ...options, passive: false });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !navigating) cleanup();
+    }, options);
+
+    function advance(now: number) {
+      const age = Math.max(0, now - start);
+      const progress = Math.min(1, Math.max(0, (now - revealAt) / 1240));
+      const travel = 1 - Math.pow(1 - progress, 1.3);
+      const revealRadius = reach * travel;
+      const rippleRadius = 14 + 78 * (1 - Math.exp(-age / 160)) + revealRadius / 0.67;
+      field.x.baseVal.value = scrollX + x - rippleRadius;
+      field.y.baseVal.value = scrollY + y - rippleRadius * depth;
+      field.width.baseVal.value = rippleRadius * 2;
+      field.height.baseVal.value = rippleRadius * depth * 2;
+      displacement.scale.baseVal = Math.min(rippleRadius * .066, 26) * (1 - travel);
+
+      if (progress > 0) {
+        // A soft edge trails the refracting crest. The unvisited area stays entirely on the blog.
+        const radius = revealRadius * 1.12;
+        preview.style.maskImage = `radial-gradient(ellipse ${radius}px ${radius * depth}px at var(--x) var(--y), black 90%, transparent)`;
+      }
+      if (progress === 1) {
+        preview.style.maskImage = "none";
+        navigate();
+      } else frame = requestAnimationFrame(advance);
+    }
+    advance(start);
+  });
+</script>
+
+<style>
+  .water-stage, .destination { position: fixed; inset: 0; width: 100%; height: 100%; }
+  .water-stage { z-index: 2147483646; touch-action: none; }
+  .water-stage svg { position: absolute; }
+  .destination { display: block; border: 0; pointer-events: none; mask-image: linear-gradient(transparent, transparent); }
+  :global(html[data-portfolio-wave]) { filter: url("#portfolio-refraction"); }
+</style>

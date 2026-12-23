@@ -1,0 +1,269 @@
+---
+import { Image } from "astro:assets";
+import backdrop from "../assets/forest/forest.webp";
+import cover from "../assets/portfolio/tiny-forest.webp";
+import farm from "../assets/portfolio/farm.webp";
+import skills from "../assets/portfolio/growth_timeline.webp";
+import puppy from "../assets/portfolio/puppy.webp";
+import telescope from "../assets/portfolio/telescope.webp";
+import stars from "../assets/portfolio/stars.webp";
+import matchichi from "../assets/portfolio/matchichi-home.png";
+import fish from "../assets/portfolio/domidomi.png";
+import exams from "../assets/portfolio/exams.webp";
+import { tinyForestUrl } from "../data/tiny-forest";
+
+const projects = [
+  {
+    id:"tiny-forest", name:"Tiny Forest", type:"농장 시뮬레이션", role:"게임 기획 · 개발",
+    pictures:[
+      {image:cover, label:"Tiny Forest 대표 이미지"},
+      {image:farm, label:"첫날의 농장과 퀵슬롯"},
+      {image:skills, label:"숙련도에 따라 열리는 제작법"},
+    ],
+    question:"첫날, 씨앗을 심을까?\n도구부터 만들까?",
+    summary:"숲속 작은 밭에서 시작하는 픽셀 농장 게임. 첫날 가진 돈은 0원. 첫 수확까지 가는 길은 두 가지입니다.",
+    decisions:[
+      ["맨손으로 시작하는 농사","밭을 갈고 시금치를 심어 물을 줍니다. 다섯 포기를 팔면 씨앗을 다시 사고도 도구 하나를 살 돈이 남습니다."],
+      ["숲에서 찾는 첫 도구","나뭇가지와 돌멩이를 주워 제작대에서 호미를 만듭니다. 첫 수확을 기다리지 않고 농사에 쓸 수 있습니다."],
+      ["다음 목표를 보여 주는 숙련도","작업으로 쌓은 경험치와 다음 단계에서 배울 제작법을 한 화면에 표시합니다."],
+    ],
+    link:tinyForestUrl, action:"게임 플레이", note:"웹 버전은 새로고침하면 첫날부터 시작합니다.",
+  },
+  {
+    id:"forest", name:"예슬의 숲", type:"3D 탐험", role:"공간 기획 · 개발",
+    pictures:[
+      {image:puppy,label:"강아지를 쓰다듬는 장면"},
+      {image:telescope,label:"별빛 천문대에서 망원경 관찰"},
+      {image:stars,label:"별자리로 이어지는 기획 노트"},
+    ],
+    question:"마을을 걷다가\n글을 발견한다면?",
+    summary:"마을의 네 건물에 서로 다른 기록을 담았습니다. 어느 집에 들어가 무엇을 만질지 방문자가 정합니다.",
+    decisions:[
+      ["거리로 알려 주는 행동","물건 가까이 다가가면 할 수 있는 행동이 나타납니다. 집에 들어선 순간에는 방 전체를 먼저 둘러볼 수 있습니다."],
+      ["물건에서 이어지는 화면","책을 펼치면 글이 목차에, 망원경을 들여다보면 기획 노트가 별자리에 나타납니다."],
+      ["둘러보는 재미","집 안을 걷는 강아지를 쓰다듬으면 꼬리를 흔들고 하트가 떠오릅니다."],
+    ],
+    link:"/", action:"마을 탐험하기",
+  },
+  {
+    id:"matchichi", name:"매치치", type:"사진 검색 서비스", role:"서비스 기획 · 개발",
+    pictures:[{image:matchichi,label:"매치치의 입양 공고와 사진 검색 화면"}],
+    question:"사진 한 장으로\n우리 강아지를 찾을 수 있을까?",
+    summary:"잃어버린 동물의 품종과 특징을 글로 설명하기 어려운 보호자를 위한 유사 이미지 검색 서비스입니다.",
+    decisions:[
+      ["사진을 검색어로","사진에서 DINOv2로 특징을 추출하고 Pinecone에서 닮은 동물의 공고를 찾습니다."],
+      ["확인할 수 있는 공고만","공공 데이터의 표기 형식을 맞추고 종료되거나 삭제된 공고를 검색 결과에서 제외합니다."],
+      ["검색부터 보호소 확인까지","동물의 사진을 비교하고 공고 상세 정보에서 보호 중인 기관을 확인할 수 있습니다."],
+    ],
+    link:"/retrospect/matchichi/", action:"개발 회고 읽기",
+  },
+  {
+    id:"domidomi", name:"domidomi", type:"기숙사 업무 관리", role:"화면 설계 · 프론트엔드",
+    pictures:[{image:fish,label:"domidomi 물고기 캐릭터"}],
+    question:"교대해도 필요한 파일을\n바로 찾을 수 있을까?",
+    summary:"성공회대 행복기숙사의 근로생과 교직원이 쓰는 파일 관리와 근무 일정을 웹으로 옮긴 팀 프로젝트입니다.",
+    decisions:[
+      ["현장의 요청에서 출발","기숙사에서 일하던 팀원이 겪은 NAS 파일 관리의 불편을 바탕으로 필요한 기능을 정리했습니다."],
+      ["반복하는 업무를 가까이","자주 쓰는 카테고리를 즐겨찾기에 두고, 근무 일정을 스케줄러에서 확인할 수 있게 구성했습니다."],
+      ["실제 업무에 도입","기숙사 내부망에 배포해 근로생들이 사용했고 2023년 교내 소프트웨어 경진대회에서 대상을 받았습니다."],
+    ],
+    link:"/retrospect/skhu-contest/", action:"팀 프로젝트 회고 읽기",
+  },
+  {
+    id:"blog", name:"Sseong Dev", type:"개발 아카이브", role:"학습 경험 설계 · 개발",
+    pictures:[{image:exams,label:"숲속 도서관의 복습 시험 목록"}],
+    question:"읽은 내용을 어떻게\n다시 떠올릴 수 있을까?",
+    summary:"개발하면서 만난 문제와 해결 과정을 기록하고, 그 글의 개념을 직접 풀어 볼 수 있는 학습 공간입니다.",
+    decisions:[
+      ["읽기에서 풀기로","개발 기록에서 다룬 개념을 문제로 풀어 보고 선택지마다 해설을 확인합니다."],
+      ["틀린 곳에서 다시 시작","틀리거나 건너뛴 문제를 바탕으로 복습할 개념을 추립니다."],
+      ["끊기지 않는 복습","답안과 메모를 브라우저에 남겨 다음 방문에 이어 풀 수 있습니다. 인쇄용 문제지와 해설도 제공합니다."],
+    ],
+    link:"/exams/", action:"복습 시험 보기",
+  },
+];
+---
+<main id="_top" class="portfolio" style={`--forest:url("${backdrop.src}")`} data-pagefind-body>
+  <header>
+    <a href="/" aria-label="마을로 돌아가기">
+      <svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16"/></svg>마을로
+    </a>
+    <h1>이예슬의 포트폴리오</h1>
+    <a href="/#profile">프로필
+      <svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 19V5h7l2 3h9v11Z"/></svg>
+    </a>
+  </header>
+  <div class="desk" id="projects">
+    <nav aria-label="프로젝트 선택">
+      {projects.map(({id,name},i)=><a href={"#"+id} aria-current={i===0?"location":undefined}>{name}</a>)}
+    </nav>
+    <div class="cover">
+      {projects.map((project,i)=>(
+        <article data-project={project.id} hidden={i!==0} aria-label={project.name}>
+          <section class="left">
+            <div class="category"><span>{project.type}</span><span>{project.role}</span></div>
+            <h2>{project.name}</h2>
+            <figure class:list={{fish:project.id==="domidomi"}}>
+              {project.pictures.map(({image,label},index)=>(
+                <Image src={image} alt={label} hidden={index!==0} width={Math.min(image.width,1150)} quality={94} format="webp" loading={i===0&&index===0?"eager":"lazy"}/>
+              ))}
+            </figure>
+            {project.pictures.length>1 &&
+              <div class="photos" role="group" aria-label="프로젝트 이미지">
+                {project.pictures.map(({image,label},index)=>(
+                  <button type="button" aria-pressed={index===0} aria-label={label}>
+                    <Image src={image} alt="" width={144} format="webp"/>
+                  </button>
+                ))}
+              </div>}
+          </section>
+          <section class="right">
+            <div class="folio">기획 노트 <i></i> 0{i+1} / 0{projects.length}</div>
+            <h3>{project.question}</h3>
+            <p>{project.summary}</p>
+            <dl>
+              {project.decisions.map(([title,text])=><div><dt>{title}</dt><dd>{text}</dd></div>)}
+            </dl>
+            <div class="action">
+              <a href={project.link}>{project.action} <span aria-hidden="true">↗</span></a>
+              {project.note && <small>{project.note}</small>}
+            </div>
+          </section>
+        </article>
+      ))}
+      <div class="spine" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </div>
+  </div>
+</main>
+
+<script>
+  const notebook=document.querySelector<HTMLElement>(".portfolio")!;
+  const tabs=[...notebook.querySelectorAll<HTMLAnchorElement>("nav a")];
+  const entries=[...notebook.querySelectorAll<HTMLElement>("[data-project]")];
+  function openProject(){
+    const index=Math.max(0,tabs.findIndex(tab=>tab.hash===location.hash));
+    tabs.forEach((tab,i)=>{
+      if(i===index)tab.setAttribute("aria-current","location");
+      else tab.removeAttribute("aria-current");
+      entries[i].hidden=i!==index;
+    });
+    const nav=tabs[index].parentElement!;
+    nav.scrollLeft=tabs[index].offsetLeft-(nav.clientWidth-tabs[index].offsetWidth)/2;
+  }
+  openProject();
+  window.addEventListener("hashchange",openProject);
+  for(const entry of entries){
+    const thumbnails=entry.querySelectorAll("button");
+    const pictures=entry.querySelectorAll<HTMLImageElement>("figure img");
+    thumbnails.forEach((thumb,i)=>thumb.addEventListener("click",()=>{
+      thumbnails.forEach((item,j)=>{
+        item.setAttribute("aria-pressed",String(i===j));
+        pictures[j].hidden=i!==j;
+      });
+    }));
+  }
+</script>
+<style>
+  .portfolio {
+    --paper:#fff8e6;--green:#285846;--ink:#34291e;
+    min-height:100dvh;padding:0 clamp(18px,4.7vw,90px) 5vh;
+    background:linear-gradient(#121f37b3,#15323944 55%,#11232e8a),var(--forest) center/cover fixed;
+    color:var(--ink);font-family:var(--sl-font);word-break:keep-all;
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .portfolio :is(p,h1,h2,h3,dl,dt,dd,figure){margin:0;}
+  [hidden]{display:none!important;}
+  a,button {text-decoration:none;color:inherit;cursor:pointer;font:inherit;}
+  a:focus-visible,button:focus-visible {outline:3px solid #e59a49;outline-offset:-3px;}
+  header {
+    display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+    width:100%;color:#fff7dc;margin:clamp(16px,3.8vh,42px) 0 clamp(28px,6vh,75px);
+    text-shadow:0 2px 6px #09171e;
+  }
+  header a {justify-self:start;display:flex;align-items:center;gap:8px;padding:8px 0;font-size:15px;}
+  header a:last-child {justify-self:end;}
+  header a:hover {color:#ffda89;}
+  h1 {font:600 clamp(19px,2.1vw,32px)/1.35 "AppleMyungjo",Batang,serif;letter-spacing:.06em;}
+  .desk {width:min(100%,1150px);margin:auto;}
+  nav {position:relative;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:0 2.5%;margin-bottom:-2px;}
+  nav a {flex:none;background:#d7c69f;color:#58472e;padding:13px clamp(19px,2.2vw,38px) 15px;
+    font-size:clamp(14px,1.12vw,16px);font-weight:650;border-radius:13px 18px 0 0;
+    box-shadow:inset 0 -8px 13px #745b3e40;transition:background .2s;}
+  nav a:hover{background:#f3e7ca;}
+  nav a[aria-current] {background:#376754;color:#fff9dc;box-shadow:inset 0 3px #9abc8d;}
+  .cover {position:relative;padding:11px 13px 16px;background:#376754;border-radius:18px;
+    box-shadow:0 4px #1e4034,0 7px #19362b,0 26px 55px #071a21a6;}
+  article {
+    display:grid;grid-template-columns:1fr 1fr;border-radius:9px 12px 12px 9px;
+    box-shadow:0 2px #cab792,0 4px #f4e2bc,0 6px #b29773,0 7px 7px #14251a88;
+    background:var(--paper);
+  }
+  article section {min-width:0;display:flex;flex-direction:column;padding:clamp(27px,3.6vw,54px);}
+  .left {
+    background:linear-gradient(90deg,transparent 90%,#b98d4d21 98%,#9978554f),
+      linear-gradient(#92632f0c 1px,transparent 1px),linear-gradient(90deg,#92632f0c 1px,transparent 1px),#fcf3db;
+    background-size:auto,24px 24px,24px 24px,auto;border-radius:9px 0 0 9px;justify-content:center;
+  }
+  .category,.folio {display:flex;align-items:center;gap:12px;font-size:13px;font-weight:650;color:var(--green);}
+  .category span+span::before {content:"";display:inline-block;height:10px;border-left:1px solid #baa989;margin-right:12px;}
+  h2 {font:700 clamp(35px,4.5vw,64px)/1.21 Georgia,"AppleMyungjo",serif;letter-spacing:-.042em;color:#203e32;padding:5px 0 clamp(24px,3.2vw,38px);}
+  figure {position:relative;background:#fffef7;padding:8px;box-shadow:0 3px 9px #553e2430,0 1px 2px #71481e29;transform:rotate(-2deg);}
+  figure::before {position:absolute;content:"";width:26%;height:9%;z-index:1;left:37%;top:-4%;
+    transform:rotate(4deg);background:repeating-linear-gradient(72deg,#e5bf78b5 0 4px,#f7e1a6b8 4px 9px);}
+  figure img{display:block;width:100%;height:auto;}
+  .fish {background:#e6f2ee;display:grid;place-items:center;aspect-ratio:1.7;border:7px solid white;}
+  .fish img {width:42%;}
+  .photos {display:flex;justify-content:center;gap:12px;margin-top:clamp(22px,3vw,34px);}
+  .photos button {background:#fffdf6;padding:3px;border:2px solid transparent;width:21%;border-radius:5px;box-shadow:0 2px 4px #79552636;}
+  .photos [aria-pressed="true"] {border-color:#45715b;}
+  .photos img {display:block;aspect-ratio:1.6;object-fit:cover;width:100%;height:auto;}
+  .spine {position:absolute;pointer-events:none;inset:13% 50%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;}
+  .spine i {width:42px;height:11px;position:relative;background:linear-gradient(#744621,#eeba69 30%,#fff7d4 40%,#d29348 61%,#6b3d22);
+    box-shadow:0 3px 3px #56311e55,-1px 0 0 1px #754c2a;border-radius:6px;}
+  .right {background:linear-gradient(90deg,#9978554f,#e4cb9352 2%,transparent 8%);line-height:1.65;}
+  .folio {font-variant-numeric:tabular-nums;color:#966333;}
+  .folio i {flex:1;height:1px;background:#d9c8a5;}
+  h3 {font-size:clamp(23px,2.32vw,33px);letter-spacing:-.045em;line-height:1.35;white-space:pre-line;padding:1.35rem 0 .8rem;}
+  .right p {font-size:clamp(14px,1.19vw,17px);color:#554433;}
+  dl {padding:1.35rem 0 1.6rem;display:grid;gap:15px;}
+  dl div {position:relative;padding-left:18px;}
+  dt {font-size:clamp(15px,1.15vw,17px);font-weight:700;color:var(--green);}
+  dt::before {content:"";position:absolute;left:0;top:.59em;width:7px;height:7px;transform:rotate(45deg);background:#b2783f;}
+  dd {font-size:clamp(14px,1.09vw,16px);color:#594932;padding-top:2px;}
+  .action {display:flex;align-items:center;gap:15px;margin-top:auto;}
+  .action a{flex:none;display:flex;align-items:center;gap:14px;font-size:15px;font-weight:650;border-radius:7px;background:var(--green);color:#fffaeb;padding:10px 19px;box-shadow:0 3px #173b2f;}
+  .action a:hover{background:#396d56;}
+  .action small {font-size:12px;line-height:1.55;color:#756551;max-width:178px;}
+  @media(prefers-reduced-motion:no-preference){
+    article:not([hidden]) .right>* {animation:read .44s ease-out both;}
+    figure img:not([hidden]) {animation:read .36s ease-out both;}
+    @keyframes read {from{opacity:0;transform:translateY(7px);}to{opacity:1;transform:translateY(0);}}
+  }
+  @media(max-height:820px) and (min-width:841px){
+    header{margin:14px 0 22px;}
+    article section{padding-block:24px;}
+    dl{padding:16px 0;gap:10px;}
+    h3{padding:12px 0 8px;}
+    .portfolio{padding-bottom:24px;}
+  }
+  @media(max-width:840px){
+    .portfolio {padding-inline:14px;background-attachment:scroll;}
+    header{margin:14px 2px 24px;}
+    header a {font-size:13px;gap:4px;}
+    h1 {font-size:clamp(15px,4vw,22px);letter-spacing:0;}
+    .desk{max-width:620px;margin-block:0 auto;}
+    nav {padding-inline:2%;gap:3px;}
+    nav a{font-size:13px;padding:11px 14px 13px;}
+    .cover{padding:7px 7px 12px;border-radius:11px;}
+    article{grid-template-columns:1fr;}
+    article section{padding:clamp(19px,5vw,30px);}
+    .left{border-radius:7px 7px 0 0;background-size:auto,20px 20px,20px 20px,auto;background-image:linear-gradient(transparent 93%,#b98d4d26),linear-gradient(#92632f0c 1px,transparent 1px),linear-gradient(90deg,#92632f0c 1px,transparent 1px);}
+    .right {background:none;border-top:1px dashed #c6b593;}
+    .spine {display:none;}
+    .category,.folio{font-size:12px;}
+    figure{padding:5px;}
+    .photos{margin-top:19px;}
+    .action {gap:10px;}
+    .action a {font-size:14px;padding:10px 13px;}
+  }
+</style>

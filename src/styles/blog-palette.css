@@ -1,0 +1,23 @@
+@layer my-overrides {
+  :root {
+    --sl-color-accent-low: #202820;
+    --sl-color-accent: #8ec98e;
+    --sl-color-accent-high: #b3dab3;
+    --sl-color-bg: #191919;
+    --sl-color-bg-nav: #191919;
+    --sl-color-bg-sidebar: #191919;
+    --blog-border: #383838;
+  }
+
+  :root[data-theme="light"] {
+    --sl-color-accent-low: #eef5ed;
+    --sl-color-accent: #1a6e22;
+    --sl-color-accent-high: #1a6e22;
+    --sl-color-bg: #fff;
+    --sl-color-bg-nav: #fff;
+    --sl-color-bg-sidebar: #fff;
+    --sl-color-text: #242424;
+    --sl-color-gray-2: #6b6b6b;
+    --blog-border: #eee;
+  }
+}

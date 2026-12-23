@@ -5,7 +5,7 @@ const canonical = new URL(Astro.url.pathname, site).href;
 const isHome = Astro.url.pathname === "/";
 const isNoindex = head.some(({ tag, attrs }) => tag === "meta"
   && attrs?.name === "robots" && String(attrs.content).includes("noindex"));
-const isArticle = !["/", "/about/", "/roadmap/", "/404.html"].includes(Astro.url.pathname) && !isNoindex;
+const isArticle = !["/", "/blog/", "/retrospect/", "/about/", "/portfolio/", "/roadmap/", "/404.html"].includes(Astro.url.pathname) && !Astro.url.pathname.startsWith("/exams/") && !isNoindex;
 const meta = (key: string) => head.find(({ tag, attrs }) => tag === "meta"
   && (attrs?.name === key || attrs?.property === key))?.attrs?.content;
 const image = String(meta("og:image") || new URL("/og-default.png", site).href);

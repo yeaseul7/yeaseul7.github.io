@@ -1,20 +1,17 @@
 ---
 import { createHash } from 'node:crypto';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import { validateExam } from '../../utils/exam.mjs';
+import { exams } from '../../data/exams';
 
-const exams = Object.entries(import.meta.glob('../../data/exams/*.json', { eager: true, import: 'default' }))
-  .map(([path, data]) => {
-    const slug = path.split('/').pop()!.replace(/\.json$/, '');
-    const exam = validateExam(data);
-    const revision = createHash('sha256').update(JSON.stringify(exam)).digest('hex').slice(0, 16);
-    return { slug, exam, storageKey: `study-exam:${slug}:${revision}` };
-  });
+const cards = exams.map(({ slug, exam }) => {
+  const revision = createHash('sha256').update(JSON.stringify(exam)).digest('hex').slice(0, 16);
+  return { slug, exam, storageKey: `study-exam:${slug}:${revision}` };
+});
 ---
 
 <StarlightPage frontmatter={{ title: '복습 시험', description: '공부한 내용을 직접 풀고 채점하는 복습 시험입니다.', tableOfContents: false }}>
   <div class="exam-list">
-    {exams.map(({ slug, exam, storageKey }) => (
+    {cards.map(({ slug, exam, storageKey }) => (
       <article class="exam-card" data-exam-card data-storage-key={storageKey} data-answer-key={JSON.stringify(exam.questions.map(({ answer }) => answer))} aria-labelledby={`exam-${slug}`}>
         <header>
           <p class="exam-meta">{exam.questions.length}문항 · 객관식</p>

@@ -1,32 +1,78 @@
 ---
-import { getCollection } from "astro:content";
 import WritingActivity from "./WritingActivity.astro";
+import { developmentTopics } from "../data/engineering";
+import { library } from "../data/navigation";
+import { getRecords } from "../utils/records";
 
-const posts = await getCollection("docs");
-const datedPosts = posts
-  .filter(({ id, data }) => !["index", "about", "roadmap"].includes(id)
-    && !id.startsWith("secret/") && data.updatedAt);
-const latestPosts = datedPosts
-  .sort((a, b) => b.data.updatedAt!.getTime() - a.data.updatedAt!.getTime())
-  .slice(0, 3);
+interface Props { section?: "development" | "retrospectives" }
+const { section = "development" } = Astro.props;
+const archive = section === "development";
+const records = (await getRecords())[section];
+const dates = records.flatMap(({ data }) => data.updatedAt ? [data.updatedAt] : []);
+const Group = archive ? "details" : "div";
+const groups = archive
+  ? developmentTopics.map(({ label, directory }) => ({
+      label, items: records.filter(({ id }) => id.startsWith(directory + "/")),
+    }))
+  : [{ label: "회고", items: records }];
 ---
 
-<div class="home-page">
-  <WritingActivity dates={datedPosts.map(({ data }) => data.updatedAt!)} />
-  <section class="home-section" id="recent-posts" aria-labelledby="latest-title">
-    <h1 id="latest-title">recent</h1>
-    <div class="post-list">
-      {latestPosts.map(({ id, data }) => (
-        <article class="post-entry">
-          <a href={`/${id}/`}>
-            <h2>{data.title}</h2>
-            <p>{data.description}</p>
+<div class="home-page records">
+  <div class="heading">
+    <h1>{library[section].label} <small>{records.length}편</small></h1>
+    {archive && <a href="/roadmap/">학습 로드맵 ↗</a>}
+  </div>
+  {archive && <WritingActivity dates={dates} />}
+  <section id="recent-posts" aria-label={library[section].label + " 글 목록"}>
+    {groups.filter(({items}) => items.length).map(({ label,items }) => (
+      <Group>
+        {archive && <summary>{label} <small>{items.length}편</small></summary>}
+        {items.map(({ id,data }) => (
+          <a class="record" href={`/${id}/`}>
+            <span>{data.title}</span>
+            {data.updatedAt && <time datetime={data.updatedAt.toISOString()}>{data.updatedAt.toISOString().slice(0,10).replaceAll("-",".")}</time>}
           </a>
-          <time datetime={data.updatedAt!.toISOString()}>
-            {data.updatedAt!.toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}
-          </time>
-        </article>
-      ))}
-    </div>
+        ))}
+      </Group>
+    ))}
   </section>
 </div>
+
+<style>
+  .records .heading, .records .record, .records summary {
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:1rem;
+    margin:0;
+    color:var(--sl-color-text);
+  }
+  .records .heading {flex-wrap:wrap; margin-bottom:1.7rem;}
+  .records h1 {margin:0;font-size:clamp(1.45rem,4vw,2rem);letter-spacing:-.04em;}
+  .records small, .records time, .heading a {
+    color:var(--sl-color-gray-2);
+    font-weight:450;
+    font-size:.85rem;
+    letter-spacing:0;
+    white-space:nowrap;
+    margin:0;
+  }
+  .records h1 small {margin-left:.5rem;}
+  .records section {margin-top:2rem;}
+  .records details {
+    margin:0;
+    padding:0;
+    border:0;
+    border-bottom:1px solid var(--blog-border);
+  }
+  .records summary {cursor:pointer;list-style:none;padding:1rem 0;font-weight:650;}
+  .records summary::-webkit-details-marker {display:none;}
+  .records summary small {margin-left:auto;}
+  .records .record {padding:.8rem 0;text-decoration:none;word-break:keep-all;overflow-wrap:anywhere;}
+  .records .record:hover span, .heading a:hover {text-decoration:underline;text-underline-offset:4px;}
+  .records .record + .record {border-top:1px dotted var(--blog-border);}
+  .records time {font-variant-numeric:tabular-nums;font-size:.8rem;}
+  @media (max-width:540px) {
+    .records .record {flex-direction:column;gap:.25rem;}
+  }
+</style>

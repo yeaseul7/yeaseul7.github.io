@@ -1,0 +1,200 @@
+---
+import details from "../assets/forest/details.webp";
+/* Start positions are in the clearings, away from the four links. */
+const lights = [
+  [12, 47], [44, 56], [47, 35], [54, 47], [88, 44],
+  [41, 79], [59, 85], [88, 73], [12, 82],
+];
+const ripples = [[82, 97], [87, 93], [79, 90], [89, 87], [85, 84], [92, 81]];
+---
+<div class="village-life" aria-hidden="true">
+  <img class="detail-art" src={details.src} hidden alt="" />
+  <canvas class="wheel" width="240" height="288"></canvas>
+  <canvas class="smoke" width="224" height="256"></canvas>
+  {lights.map(([x, y], i) => (
+    <i style={`left:${x}%; top:${y}%; --delay:${-i * 2.73}s; --period:${13 + i % 5 * 2}s`}></i>
+  ))}
+  {ripples.map(([x, y], i) => (
+    <span class="ripple" style={`left:${x}%; top:${y}%; --delay:${-i * 1.44}s`}></span>
+  ))}
+  {[-3, -9, -14, -19].map((delay, i) => (
+    <span class="leaf" style={`left:${[16, 82, 33, 69][i]}%; --delay:${delay}s; --period:${16 + 3 * i}s`}></span>
+  ))}
+</div>
+
+<script>
+  const tau = Math.PI * 2;
+
+  function createWheel(ctx: CanvasRenderingContext2D, details: HTMLImageElement) {
+    ctx.setTransform(2, 0, 0, 2, 132, 144);
+    const count = 16;
+    return (seconds: number) => {
+      if (!details.naturalWidth) return;
+      const angle = seconds * tau / 24;
+      ctx.clearRect(-66, -72, 120, 144);
+      ctx.save();
+      ctx.transform(.63, -.035, -.035, 1, 0, 0);
+      // Draw the near half of a wooden drum between two projected rims.
+      const face = () => {
+        ctx.save();
+        ctx.rotate(angle);
+        ctx.drawImage(details, 0, 116, 758, 774, -63, -62, 126, 124);
+        ctx.restore();
+      };
+      ctx.save();
+      ctx.translate(-30, -4);
+      face();
+      ctx.restore();
+      for (let i = 0; i < count; i++) {
+        const a = angle + i * tau / count;
+        const b = a + tau / count;
+        const light = Math.cos((a + b) / 2);
+        if (light > 0) continue;
+        const x = 60 * Math.cos(a), y = 60 * Math.sin(a);
+        ctx.save();
+        ctx.transform(30, 4, 60 * Math.cos(b) - x, 60 * Math.sin(b) - y, x - 30, y - 4);
+        ctx.drawImage(details, 356, 225 + i * 6, 45, 80, 0, 0, 1, 1);
+        ctx.fillStyle = 'rgba(23, 21, 44, ' + (.38 + y / 240) + ')';
+        ctx.fillRect(0, 0, 1, 1);
+        ctx.fillStyle = '#332033';
+        ctx.fillRect(0, 0, 1, .18);
+        ctx.fillStyle = '#ffca80';
+        ctx.globalAlpha = -.58 * light;
+        ctx.fillRect(0, .18, 1, .06);
+        ctx.restore();
+      }
+      face();
+      ctx.restore();
+    };
+  }
+
+  function createSmoke(ctx: CanvasRenderingContext2D) {
+    ctx.setTransform(2, 0, 0, 2, 112, 256);
+    // Reuse one soft brush along the updraft, widening as the smoke cools.
+    const brush = document.createElement("canvas");
+    brush.width = brush.height = 64;
+    const paint = brush.getContext("2d")!;
+    const fade = paint.createRadialGradient(32, 32, 0, 32, 32, 32);
+    fade.addColorStop(0, "#f3d9c3");
+    fade.addColorStop(1, "rgba(197,210,229,0)");
+    paint.fillStyle = fade;
+    paint.fillRect(0, 0, 64, 64);
+
+    return (seconds: number) => {
+      ctx.clearRect(-56, -128, 112, 128);
+      for (let i = 0; i < 64; i++) {
+        const age = (seconds / 4.8 + i / 64) % 1;
+        const wind = seconds - age * 4.8;
+        const x = age * (9 + 21 * Math.sin(wind * 1.5)) - 10 * Math.sin(age * tau * 1.5);
+        const y = -age * 112;
+        const r = 4 + 19 * age;
+        ctx.globalAlpha = .115 * (1 - age) ** 1.35;
+        ctx.drawImage(brush, x - r, y - r, r * 2, r * 2);
+      }
+    };
+  }
+
+  const layer = document.querySelector<HTMLElement>(".village-life");
+  if (layer) {
+    const wheel = layer.querySelector<HTMLCanvasElement>(".wheel")!.getContext("2d");
+    const smoke = layer.querySelector<HTMLCanvasElement>(".smoke")!.getContext("2d");
+    if (wheel && smoke) {
+      const details = layer.querySelector<HTMLImageElement>(".detail-art")!;
+      const drawWheel = createWheel(wheel, details);
+      details.addEventListener("load", () => drawWheel(0));
+      const drawSmoke = createSmoke(smoke);
+      const motion = matchMedia("(prefers-reduced-motion: reduce)");
+      let frame = 0;
+      let elapsed = 0;
+      let prev = 0;
+
+      function draw(now: number) {
+        if (now - prev >= 1000 / 30) {
+          elapsed += Math.min(now - prev, 80) / 1000;
+          if (!layer!.parentElement?.classList.contains("spatial")) drawWheel(elapsed);
+          drawSmoke(elapsed);
+          prev = now;
+        }
+        frame = requestAnimationFrame(draw);
+      }
+
+      function syncMotion() {
+        cancelAnimationFrame(frame);
+        if (!motion.matches && !document.hidden && !document.querySelector(".forest dialog[open]")) {
+          prev = performance.now();
+          frame = requestAnimationFrame(draw);
+        }
+      }
+      drawWheel(0);
+      motion.addEventListener("change", syncMotion);
+      document.addEventListener("visibilitychange", syncMotion);
+      const observer = new MutationObserver(syncMotion);
+      document.querySelectorAll(".forest dialog").forEach(room => observer.observe(room, { attributeFilter: ["open"] }));
+      syncMotion();
+    }
+  }
+</script>
+
+<style>
+  .village-life { position: absolute; inset: 0; pointer-events: none; }
+  canvas, i { position: absolute; }
+  .leaf, .ripple { position: absolute; opacity: 0; }
+  .ripple {
+    width: 2.1vmin;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent, #ffe2bb, transparent);
+    animation: current 4.2s ease-in-out var(--delay) infinite;
+  }
+  .leaf {
+    top: 0;
+    width: 1.2vmin;
+    height: .57vmin;
+    background: #eaa55f;
+    border-radius: 100% 0;
+    animation: drift var(--period) linear var(--delay) infinite;
+  }
+  .leaf:nth-child(even) { background: #d88a66; }
+  @keyframes current {
+    0%, 80%, 100% { opacity: 0; transform: scaleX(.1); }
+    36% { opacity: .86; transform: translate(-.5vw, .4vh) scaleX(1.4); }
+    62% { opacity: .25; transform: translate(-1vw, .9vh) scaleX(.64); }
+  }
+  @keyframes drift {
+    0%, 12% { opacity: 0; transform: translate(0, -2vh) rotate(20deg); }
+    23% { opacity: .9; transform: translate(5vw, 12vh) rotate(160deg); }
+    32% { transform: translate(3vw, 24vh) rotate(300deg) scaleY(.25); }
+    45% { opacity: .68; transform: translate(10vw, 42vh) rotate(460deg); }
+    59% { transform: translate(8vw, 60vh) rotate(530deg) scaleY(.4); }
+    71%, 100% { opacity: 0; transform: translate(15vw, 80vh) rotate(720deg); }
+  }
+  :global(.forest:has(dialog[open])) span { animation: none; }
+  .wheel, .smoke { width: 0; height: 0; }
+  .wheel { filter: drop-shadow(1px 3px 3px #19132d6b); }
+  :global(.forest:has(dialog[open])) i { opacity: 0; animation: none; }
+  i {
+    width: clamp(2px, .32vmin, 3px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #fff6bf;
+    box-shadow: 0 0 4px 1px #ffdc79, 0 0 10px 3px #ffd46c70;
+    animation: wander var(--period) ease-in-out var(--delay) infinite,
+      glimmer 5.7s ease-in-out var(--delay) infinite;
+  }
+  i:nth-child(even) { animation-direction: reverse, normal; animation-duration: var(--period), 7.2s; }
+  :global(.forest:has(dialog[open])) i { animation-play-state: paused; }
+  @keyframes wander {
+    0%, 100% { transform: translate(-2vmin, 1vmin); }
+    27% { transform: translate(2vmin, -2.3vmin); }
+    52% { transform: translate(4vmin, -.4vmin); }
+    78% { transform: translate(.6vmin, 2vmin); }
+  }
+  @keyframes glimmer {
+    0%, 65%, 100% { opacity: 0; }
+    25% { opacity: .85; }
+    44% { opacity: .32; }
+    50% { opacity: .45; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    i, .smoke, span { display: none; }
+  }
+</style>

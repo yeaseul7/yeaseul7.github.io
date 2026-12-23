@@ -1,0 +1,84 @@
+---
+import ResumeFolder from "./ResumeFolder.astro";
+interface Props { cottage:boolean; links:string[][] }
+const { cottage,links } = Astro.props;
+---
+{cottage ? (
+  <ResumeFolder />
+) : (
+  <nav class="plan" aria-label="프로젝트 설계도">
+    <header><h2>프로젝트 설계도</h2><span aria-hidden="true">A — 03</span></header>
+    <div class="drawings">
+      {links.map(([title,href],i)=>(
+        <a href={href}>
+          <svg viewBox="0 0 160 150" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 81H148M80 16V137M20 20H140V132H20Z" opacity=".48" stroke-dasharray="3 5" stroke-width="1"/>
+            <g class="drawing">
+              {i===0 ? <>
+                <path d="M42 74Q36 30 80 31Q124 30 118 74Q130 111 80 116Q30 111 42 74ZM44 50Q34 41 24 68T41 89M116 50Q128 41 136 68T119 89"/>
+                <circle cx="63" cy="69" r="4"/><circle cx="97" cy="69" r="4"/>
+                <path d="M71 84Q80 79 89 84L80 91ZM64 93Q69 104 80 91Q91 104 96 93M75 97Q80 116 85 97"/>
+              </> : i===1 ? <>
+                <path d="M27 67L80 27 133 67 126 75 80 40 34 75ZM39 72V116H121V72M58 116V91H79V116M98 40V26H112V51"/>
+                <path d="M89 91H106V105H89ZM56 68H70V81H56ZM89 68H103V81H89Z"/>
+              </> : <>
+                <rect x="32" y="36" width="96" height="67" rx="5"/>
+                <path d="M32 52H128M41 44H42M49 44H50M57 44H58M32 103L18 114H142L128 103M18 114L23 119H137L142 114M66 68L55 78 66 87M94 68L105 78 94 87M84 65L76 90"/>
+              </>}
+            </g>
+            <path d="M20 144V130M20 139H140M140 144V130M16 143L24 135M136 143L144 135" stroke-width="1.4"/>
+          </svg>
+          <span><b>{title.split(" · ")[0]}</b>{title.split(" · ")[1]}</span>
+        </a>
+      ))}
+    </div>
+    <div class="legend" aria-hidden="true"><span>✧</span> 물레방앗간 <i></i> 1 : 1</div>
+  </nav>
+)}
+
+<style>
+  nav {box-sizing:border-box;}
+  a {color:inherit;}
+  h2,p {margin:0;}
+  .plan {
+    width:min(88vw,970px);
+    color:#e0f5ff;
+    padding:clamp(24px,4.6vmin,58px);
+    position:relative;
+    background-color:#225282;
+    background-image:linear-gradient(95deg,#12427477,transparent 40%,#7bbdd422),
+      linear-gradient(#a4dcff21 1px,transparent 1px), linear-gradient(90deg,#a4dcff21 1px,transparent 1px);
+    background-size:100% 100%,22px 22px,22px 22px;
+    box-shadow:0 15px 44px #160d1b88,inset 0 0 0 12px #285783,inset 0 0 0 13px #c6edff77;
+  }
+  :global(.reading) .plan {animation:unroll .87s ease-out both;}
+  @keyframes unroll {from {clip-path:inset(-10% 42%);} to {clip-path:inset(-30% -20%);}}
+  .plan::before,.plan::after {content:"";position:absolute;top:-2%;height:104%;width:clamp(16px,3vw,38px);background:linear-gradient(90deg,#b18b5a,#fff4cc 34%,#ffe4b1 53%,#bc8c51);border-radius:30% / 1%;box-shadow:4px 6px 7px #12203355;}
+  .plan::before {left:-1.4%;}
+  .plan::after {right:-1.4%;}
+  header,.legend {display:flex;align-items:center;gap:10px;margin-inline:2%;font-variant-numeric:tabular-nums;letter-spacing:.07em;}
+  header {justify-content:space-between;border-bottom:1px solid #c6edff88;padding-bottom:10px;font-size:13px;}
+  .plan h2 {font-size:clamp(20px,3.2vw,32px);}
+  .drawings {display:grid;grid-template-columns:repeat(3,1fr);gap:3%;margin:4dvh 1%;}
+  .drawings a {text-align:center;color:#c1e4f7;transition:color .2s;}
+  .drawings svg {display:block;width:92%;max-height:32dvh;margin:0 auto 18px;}
+  .drawings b {display:block;font-size:clamp(18px,2.5vw,25px);color:#fff;}
+  .drawings a:hover,.drawings a:hover b {color:#ffda72;}
+  .drawing {stroke-width:2.1;stroke-dasharray:460;}
+  :global(.reading) .drawing {animation:sketch 1.4s .32s both;}
+  @keyframes sketch {from {stroke-dashoffset:460;}to {stroke-dashoffset:0;}}
+  .legend {font-size:12px;}
+  .legend i {flex:1;border-top:1px solid #c6edff80;}
+  @media(max-width:670px) {
+    .drawings {grid-template-columns:1fr;margin:2dvh 1%;gap:1dvh;}
+    .drawings a {display:flex;align-items:center;text-align:left;gap:6%;font-size:14px;}
+    .drawings svg {width:37%;max-height:16dvh;margin:0;}
+    header span {display:none;}
+  }
+  @media(max-height:540px) {
+    .plan {width:78vw;padding:20px;}
+    .drawings {margin:1dvh 1%;font-size:13px;}
+    .drawings svg {margin-bottom:4px;}
+    .legend {display:none;}
+  }
+</style>

@@ -1,0 +1,176 @@
+---
+const companies = [
+  {
+    id: "qualisoft", name: "Qualisoft", role: "소프트웨어 개발자", level: "연구팀 선임",
+    start: "2024-04", end: null,
+    skills: ["Dynamics 365", "Power Apps", "Playwright", "GitHub Actions", "Docker", "Azure Container Apps", "Azure Functions"],
+    work: [
+      {
+        title: "기업용 업무 시스템 개발 및 운영",
+        items: [
+          "매출·수금·인력·프로젝트 관리 시스템 개발 및 고객사별 비즈니스 로직 구현",
+          "Excel 기반 수기 업무를 시스템화하고 데이터 계산 및 취합 과정 자동화",
+          "수금 및 인력 관리 모듈 단독 개발·운영",
+          "고객사 요구사항 분석부터 기능 개발 및 지속적인 유지보수까지 담당",
+        ],
+      },
+      {
+        title: "서비스 성능 최적화",
+        items: [
+          "Lighthouse와 Chrome DevTools를 활용하여 서비스의 성능 병목을 자체적으로 분석하고 개선",
+          "Code Splitting과 Lazy Loading으로 초기 JavaScript 용량 91.2% 감소, main.js 로드 시간 93.6% 단축",
+          "불필요한 API 호출과 레이아웃 계산을 줄여 화면 전환 시간 8.5–13.1% 단축",
+        ],
+      },
+      {
+        title: "개발 생산성 및 코드 품질 개선",
+        items: [
+          "반복적인 검수와 회귀 오류를 줄이기 위해 Playwright 기반 E2E 테스트 제안 및 도입",
+          "테스트 과정에서 기존 기능 오류 발견 및 팀 내 테스트 활용 가이드 작성",
+          "React Doctor 도입을 통한 기존 코드의 안티패턴 분석 및 개선",
+        ],
+      },
+      {
+        title: "인프라 구축 및 배포 자동화",
+        items: [
+          "GitHub Actions 기반 빌드 및 배포 자동화",
+          "Docker 기반 컨테이너 배포 환경 구성 및 Azure Web App에서 Azure Container Apps로 이전",
+        ],
+      },
+      {
+        title: "AI 기반 업무 지원 기능 개발",
+        items: [
+          "LLM을 활용한 직원별 업무 데이터 요약 기능 개발",
+          "Azure Functions 기반 AI 연동 API 설계 및 구현",
+        ],
+      },
+    ],
+  },
+  {
+    id: "toinfinity", name: "Toinfinity", role: "소프트웨어 엔지니어", level: "인턴",
+    start: "2023-12", end: "2024-03",
+    skills: ["Flutter", "Java", "Firebase", "PostgreSQL"],
+    work: [
+      {
+        title: "OCR 기반 문제은행 모바일 앱",
+        items: [
+          "기획·디자인 시안을 바탕으로 Flutter에서 유사 문제 검색 화면과 사용자 흐름 구현",
+          "촬영한 문제 사진과 문제 데이터의 저장·관리 기능 개발",
+          "QA 피드백을 반영해 기능을 보완하고 모바일 앱 출시",
+        ],
+      },
+      {
+        title: "Folaio 사진 촬영 대회 플랫폼",
+        items: [
+          "SNS 기반 사진 촬영 대회 서비스의 화면 디자인과 사진·동영상 촬영 기능 구현",
+          "촬영한 콘텐츠의 데이터 저장 로직 설계 및 구현",
+        ],
+      },
+    ],
+  },
+];
+---
+<div class="experience">
+  <h2 id="experience-title">Experience</h2>
+  <ol class="positions" role="list">
+    {companies.map(company => (
+      <li>
+        <article id={`work-${company.id}`} aria-labelledby={`company-${company.id}`}>
+          <div class="identity">
+            <div class="company-line">
+              <h3 id={`company-${company.id}`}>{company.name}</h3>
+              <div class="badges"><span>{company.role}</span><span>{company.level}</span></div>
+            </div>
+            <p class="period">
+              <time datetime={company.start}>{company.start.replace("-", ".")}</time>
+              {" – "}
+              {company.end ? <time datetime={company.end}>{company.end.replace("-", ".")}</time> : "재직 중"}
+            </p>
+          </div>
+          <div class="work">
+            {company.work.map(topic => (
+              <section class="topic">
+                <h4>{topic.title}</h4>
+                <ul role="list">{topic.items.map(item => <li>{item}</li>)}</ul>
+              </section>
+            ))}
+            <div class="skills">
+              <h4>사용 기술</h4>
+              <ul role="list">{company.skills.map(skill => <li>{skill}</li>)}</ul>
+            </div>
+          </div>
+        </article>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .experience {
+    width: min(100%, 1040px);
+    margin-inline: auto;
+    color: var(--sl-color-white);
+    overflow-wrap: anywhere;
+  }
+  h2, h3, h4, p, ul, ol { margin: 0; }
+  h2 {
+    margin-bottom: clamp(24px, 4vw, 52px);
+    font-size: clamp(40px, 5vw, 72px);
+    line-height: 1.08;
+    letter-spacing: -.055em;
+  }
+  .positions { display: grid; gap: clamp(20px, 3vw, 36px); list-style: none; padding: 0; }
+  article {
+    --card-padding: clamp(16px, 3.5vw, 48px);
+    border: 1px solid var(--blog-border);
+    border-radius: 16px;
+  }
+  .identity {
+    padding: clamp(20px, 3vw, 36px) var(--card-padding) 0;
+  }
+  .company-line, .badges { display: flex; align-items: center; flex-wrap: wrap; }
+  .company-line { gap: 8px 14px; }
+  h3 { font-size: clamp(26px, 2.7vw, 36px); line-height: 1.15; letter-spacing: -.045em; }
+  .badges { gap: 6px; }
+  .badges span {
+    border: 1px solid var(--blog-border);
+    border-radius: 99px;
+    padding: 3px 9px;
+    color: var(--ink);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .period { margin-top: 10px; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .work { padding: clamp(20px, 3vw, 36px) var(--card-padding); }
+  .topic + .topic { margin-top: 28px; }
+  .topic h4 { font-size: 18px; line-height: 1.5; letter-spacing: -.03em; }
+  .topic ul { --item-gap: 6px; display: grid; gap: var(--item-gap); margin-top: 8px; padding: 0; list-style: none; }
+  .topic li { position: relative; padding-inline-start: 1.3em; color: var(--ink); font-size: 15px; line-height: 1.75; }
+  .topic li::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 3px;
+    top: .5lh;
+    transform: translateY(-50%);
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--sl-color-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-color-accent) 14%, transparent);
+  }
+  .topic li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 5px;
+    top: .5lh;
+    height: calc(100% + var(--item-gap));
+    border-inline-start: 1px solid color-mix(in srgb, var(--sl-color-accent) 32%, transparent);
+  }
+  @media (forced-colors: active) {
+    .topic li::before { background: CanvasText; }
+  }
+  .skills { margin-top: 26px; }
+  .skills h4 { font-size: 13px; font-weight: 500; color: var(--muted); }
+  .skills ul { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin-top: 8px; }
+  .skills li { padding: 4px 9px; border: 1px solid var(--blog-border); border-radius: 4px; color: var(--ink); font-size: 13px; }
+</style>
