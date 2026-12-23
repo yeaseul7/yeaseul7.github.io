@@ -228,51 +228,7 @@ export function furnishCottage(room: Batch, profile: Batch) {
   put("orb", "#bba99c", [3.09, 0.25, -1.47], [1.42, 0.43, 1.38]);
   put("orb", cream, [3.09, 0.368, -1.47], [1.24, 0.27, 1.16]);
 
-  // The folder and biscuit bowl share a picking group, separate from the table.
   put("rod", "#ad8663", [-0.82, 1.102, -5.13], [1.19, 0.022, 0.99]);
-  profile.put(
-    "bell",
-    leaf,
-    [-0.82, 1.284, -5.13],
-    [0.91, 0.322, 0.78],
-    [PI, 0, 0],
-  );
-  profile.put(
-    "ring",
-    cream,
-    [-0.82, 1.453, -5.13],
-    [0.935, 0.808, 1.36],
-    [PI / 2, 0, 0],
-  );
-  profile.put("orb", "#935028", [-0.82, 1.438, -5.13], [0.86, 0.15, 0.71]);
-  profile.put("orb", cream, [-0.82, 1.31, -4.822], [0.159, 0.111, 0.04]);
-  for (let i = 0; i < 3; i++)
-    profile.put(
-      "orb",
-      cream,
-      [-0.82 + 0.084 * (i - 1), 1.388 - 0.016 * Math.abs(i - 1), -4.776],
-      [0.052, 0.064, 0.039],
-    );
-  // Rounded, bone-shaped dog biscuits.
-  for (const [x, y, z, a, color] of [
-    [-0.8, 1.53, -4.95, 0.12, "#e8a448"],
-    [-1, 1.66, -5.21, -0.95, "#d78431"],
-    [-0.62, 1.7, -5.2, 1.04, "#efaf5a"],
-  ] as const) {
-    profile.box(color, x, y, z, 0.43, 0.124, 0.122, 0, 0, a);
-    for (const s of [-1, 1])
-      for (const j of [-1, 1])
-        profile.put(
-          "orb",
-          color,
-          [
-            x + s * 0.208 * Math.cos(a) - j * 0.063 * Math.sin(a),
-            y + s * 0.208 * Math.sin(a) + j * 0.063 * Math.cos(a),
-            z,
-          ],
-          [0.166, 0.149, 0.144],
-        );
-  }
   profile.box("#cf7e2f", 0.77, 1.67, -5.25, 1.13, 1.16, 0.13);
   profile.box("#cf7e2f", 0.49, 2.27, -5.25, 0.54, 0.12, 0.13);
   profile.box(cream, 0.77, 1.68, -5.16, 1, 1.035, 0.06);
@@ -291,6 +247,68 @@ export function furnishCottage(room: Batch, profile: Batch) {
       0.02,
     );
   profile.box("#af9066", 0.77, 1.57, -5.11, 0.73, 0.04, 0.02);
+}
+
+export type DogAction = "pet" | "feed" | null;
+
+const biscuitStart = new Vector3(-0.8, 1.53, -4.95);
+const feedingSpot = new Vector3(0.41, 0.11, -4.0);
+
+function createBowl(root: Group, art: Atelier) {
+  const bowl = new Group(),
+    biscuit = new Group();
+  root.add(bowl);
+  bowl.add(biscuit);
+  const dish = art.batch(bowl),
+    loose = art.batch(biscuit, false);
+  dish.put(
+    "bell",
+    leaf,
+    [-0.82, 1.284, -5.13],
+    [0.91, 0.322, 0.78],
+    [PI, 0, 0],
+  );
+  dish.put(
+    "ring",
+    cream,
+    [-0.82, 1.453, -5.13],
+    [0.935, 0.808, 1.36],
+    [PI / 2, 0, 0],
+  );
+  dish.put("orb", "#935028", [-0.82, 1.438, -5.13], [0.86, 0.15, 0.71]);
+  dish.put("orb", cream, [-0.82, 1.31, -4.822], [0.159, 0.111, 0.04]);
+  for (let i = 0; i < 3; i++)
+    dish.put(
+      "orb",
+      cream,
+      [-0.82 + 0.084 * (i - 1), 1.388 - 0.016 * Math.abs(i - 1), -4.776],
+      [0.052, 0.064, 0.039],
+    );
+  // Keep the front biscuit separate so it can move from bowl to muzzle.
+  for (const [batch, x, y, z, a, color] of [
+    [loose, 0, 0, 0, 0, "#e8a448"],
+    [dish, -1, 1.66, -5.21, -0.95, "#d78431"],
+    [dish, -0.62, 1.7, -5.2, 1.04, "#efaf5a"],
+  ] as const) {
+    batch.box(color, x, y, z, 0.43, 0.124, 0.122, 0, 0, a);
+    for (const s of [-1, 1])
+      for (const j of [-1, 1])
+        batch.put(
+          "orb",
+          color,
+          [
+            x + s * 0.208 * Math.cos(a) - j * 0.063 * Math.sin(a),
+            y + s * 0.208 * Math.sin(a) + j * 0.063 * Math.cos(a),
+            z,
+          ],
+          [0.166, 0.149, 0.144],
+        );
+  }
+  dish.finish();
+  loose.finish();
+  biscuit.position.copy(biscuitStart);
+  biscuit.rotation.z = 0.12;
+  return { bowl, biscuit };
 }
 
 export function createCottage(root: Group, art: Atelier) {
@@ -315,11 +333,24 @@ export function createCottage(root: Group, art: Atelier) {
     texture.dispose();
     mirror.dispose();
   }
-  return { assets, screen, mirror, dispose, ...createPuppy(root, art) };
+  const { bowl, biscuit } = createBowl(root, art);
+  const stand = new Vector3(-0.82, 0, -4.32);
+  const turnToDog =
+    Math.atan2(feedingSpot.x - stand.x, feedingSpot.z - stand.z) - PI;
+  return {
+    assets,
+    screen,
+    mirror,
+    dispose,
+    bowl,
+    serveAt: root.localToWorld(stand),
+    turnToDog,
+    ...createPuppy(root, art, biscuit),
+  };
 }
 
 // All gait and head motion is local to the dog. The hand target follows its crown.
-function createPuppy(root: Group, art: Atelier) {
+function createPuppy(root: Group, art: Atelier, biscuit: Group) {
   const puppy = new Group(),
     head = new Group(),
     tail = new Group();
@@ -401,20 +432,26 @@ function createPuppy(root: Group, art: Atelier) {
     time: number,
     dt: number,
     player: Vector3,
-    pet: boolean,
+    action: DogAction,
     t: number,
     reduced: boolean,
   ): Gesture | undefined {
     const guest = root.worldToLocal(player.clone());
     const p = puppy.position;
-    const [x, z] = path[next];
+    const feeding = action === "feed" && t > 0;
+    const [x, z] = feeding ? [feedingSpot.x, feedingSpot.z] : path[next];
     const dx = x - p.x,
       dz = z - p.z;
     const dist = Math.hypot(dx, dz);
     const gx = guest.x - p.x,
       gz = guest.z - p.z;
     let step = 0;
-    if (!pet && !reduced) {
+    if (feeding) {
+      // Approach across the open rug while the player reaches for the treat.
+      step = reduced ? dist : Math.min(dist, dt * 2.65);
+      if (dist > 0) p.lerp(feedingSpot, step / dist);
+      rest = 0.8;
+    } else if (!action && !reduced) {
       rest = Math.max(0, rest - dt);
       if (!rest) {
         if (
@@ -428,37 +465,70 @@ function createPuppy(root: Group, art: Atelier) {
           step = Math.min(dist, dt * 0.82);
           p.x += (step * dx) / dist;
           p.z += (step * dz) / dist;
-          stride += step * 11;
         }
       }
     }
-    const angle =
-      pet || rest || reduced ? Math.atan2(gx, gz) : Math.atan2(dx, dz);
+    stride += step * 11;
+    const lookAtPlayer = feeding
+      ? dist < 0.16 || reduced
+      : action || rest || reduced;
+    const angle = lookAtPlayer ? Math.atan2(gx, gz) : Math.atan2(dx, dz);
     const diff = angle - puppy.rotation.y;
     puppy.rotation.y +=
       Math.atan2(Math.sin(diff), Math.cos(diff)) *
       (reduced ? 1 : 1 - Math.exp(-dt * 8));
-    const gait = step ? Math.sin(stride) : 0;
+    const gait = step && !reduced ? Math.sin(stride) : 0;
     for (const { leg, phase } of legs) leg.rotation.x = gait * phase * 0.57;
+    const offer = MathUtils.smoothstep(t, 0.21, 0.57);
+    const bite = MathUtils.smoothstep(t, 0.61, 0.78);
+    const chew = feeding && !reduced ? Math.sin(bite * 4 * PI) : 0;
     const weight = reduced
       ? 0
       : MathUtils.smoothstep(t, 0, 0.26) *
         (1 - MathUtils.smoothstep(t, 0.79, 1));
     const stroke =
       (1 - Math.cos(PI * 4 * MathUtils.smoothstep(t, 0.23, 0.84))) * 0.5;
-    const wag = reduced ? 0 : Math.sin(time * 8 + t * 19);
+    const wag = reduced ? 0 : Math.sin(time * 8 + t * (feeding ? 32 : 19));
     tail.rotation.z = wag * (0.59 + 0.45 * weight);
     tail.rotation.y = wag * 0.38;
     head.position.set(
       0,
-      0.823 + Math.abs(gait) * 0.042 + weight * (0.052 - 0.047 * stroke),
+      0.823 +
+        Math.abs(gait) * 0.042 +
+        weight * (feeding ? 0.045 * chew : 0.052 - 0.047 * stroke),
       0.23,
     );
     head.rotation.set(
-      weight * (-0.24 + 0.16 * stroke) - (rest ? 0.13 : 0),
+      feeding
+        ? weight * (-0.19 * offer - 0.14 * chew)
+        : weight * (-0.24 + 0.16 * stroke) - (rest ? 0.13 : 0),
       0,
-      weight * 0.21 + wag * 0.039,
+      weight * (feeding ? 0.06 : 0.21) + wag * 0.039,
     );
+    if (feeding) {
+      // The hand and the biscuit follow the same arc, then the muzzle takes over.
+      const mouth = root.worldToLocal(
+        head.localToWorld(new Vector3(0, -0.14, 0.4)),
+      );
+      const hand = biscuit.position.copy(biscuitStart);
+      const lift = MathUtils.smoothstep(t, 0.2, 0.41);
+      hand.lerp(new Vector3(-0.21, 1.25, -4.27), lift);
+      hand.y += 0.16 * Math.sin(PI * lift);
+      hand.lerp(mouth, MathUtils.smoothstep(t, 0.41, 0.61));
+      biscuit.rotation.set(0, -offer * 0.65, 0.12 + offer * 0.47 + 0.14 * chew);
+      biscuit.scale.setScalar(1 - 0.28 * offer - 0.72 * bite);
+      return {
+        weight:
+          MathUtils.smoothstep(t, 0, 0.2) *
+          (1 - MathUtils.smoothstep(t, 0.61, 0.82)),
+        lean: 0.41,
+        nod: 0.26 * offer,
+        hands: [root.localToWorld(hand.clone())],
+      };
+    }
+    biscuit.position.copy(biscuitStart);
+    biscuit.rotation.set(0, 0, 0.12);
+    biscuit.scale.setScalar(1);
     if (!weight) return;
     return {
       weight,

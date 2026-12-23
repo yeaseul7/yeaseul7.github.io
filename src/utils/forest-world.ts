@@ -15,6 +15,7 @@ import {
   PCFShadowMap,
   MathUtils,
 } from "three";
+import type { DogAction } from "./forest-cottage";
 import { createPlayer } from "./forest-player";
 import { atelier, localPoint, type Block } from "./forest-model";
 import {
@@ -79,7 +80,7 @@ export function createVillage(world: HTMLElement) {
     lift: 0,
     use: null as number | null,
     moving: false,
-    pet: false,
+    dogAction: null as DogAction,
   };
   const focus = new Vector3(),
     axis = new Vector3();
@@ -172,12 +173,16 @@ export function createVillage(world: HTMLElement) {
       time,
       dt,
       position,
-      pose.pet,
+      pose.dogAction,
       pose.use ?? 0,
       reduced,
     );
     // Stroke with the arm nearest the camera so the body never hides the hand.
-    if (gesture && Math.sin(view.yaw - pose.heading) > 0)
+    if (
+      gesture &&
+      pose.dogAction === "pet" &&
+      Math.sin(view.yaw - pose.heading) > 0
+    )
       gesture.hands = [undefined, gesture.hands[0]];
     actor.pose(
       time,
@@ -213,7 +218,11 @@ export function createVillage(world: HTMLElement) {
           ? 0.97
           : 1.52;
       const offset =
-        (side < -0.03 ? -1 : 1) * Math.max(0, angle - Math.abs(side));
+        pose.dogAction === "feed" && room
+          ? angleDelta(room.root.rotation.y - 0.46, view.yaw)
+          : (side < -0.03 ? -1 : 1) * Math.max(0, angle - Math.abs(side));
+      if (pose.dogAction === "feed" && pose.use !== null)
+        framing *= 1 - MathUtils.smoothstep(pose.use, 0.8, 1);
       const turn =
         (view.yaw + framing * offset - orbit.yaw) * (1 - Math.exp(-dt * 16));
       const limit = dt * (framing > 0.01 ? 1.8 : 4);
@@ -332,6 +341,7 @@ export function createVillage(world: HTMLElement) {
       house,
       point: hit.point,
       computer: hit.object === house?.cottage?.screen,
+      bowl: !!house?.cottage?.bowl.getObjectById(hit.object.id),
       dog: !!house?.cottage?.puppy.getObjectById(hit.object.id),
       feature: !!house?.feature.getObjectById(hit.object.id),
     };

@@ -126,7 +126,7 @@ export function startGame(
     route = [];
     goal = undefined;
     stepToProp = false;
-    pose.pet = false;
+    pose.dogAction = null;
     exit = false;
   }
   function reset() {
@@ -239,41 +239,41 @@ export function startGame(
     wake();
   }
   // Limit interaction to the working side of the prop, even for keyboard input.
-  function propInReach() {
-    return (
-      !!room &&
-      !paused() &&
-      !stepToProp &&
-      !pose.pet &&
-      !jump &&
-      !exit &&
+  // Use one priority order for both the hint and the E key.
+  function nearbyAction() {
+    if (!room || paused() || stepToProp || pose.dogAction || jump || exit)
+      return;
+    const cottage = room.cottage;
+    if (cottage) {
+      if (
+        distance(position, cottage.screen.getWorldPosition(new Vector3())) <
+        1.85
+      )
+        return "computer";
+      const bowl = distance(position, cottage.serveAt);
+      if (bowl < 1.08 && bowl < distance(position, room.action)) return "feed";
+      if (distance(position, cottage.worldPoint()) < 1.31) return "pet";
+    }
+    if (
       distance(position, room.prop) < 1.84 &&
       distance(position, room.action) < 1.15
-    );
-  }
-  function dogInReach() {
-    return (
-      !!room?.cottage &&
-      !paused() &&
-      !pose.pet &&
-      !exit &&
-      !jump &&
-      distance(position, room.cottage.worldPoint()) < 1.31
-    );
-  }
-  function computerInReach() {
-    return (
-      !!room?.cottage &&
-      !paused() &&
-      !pose.pet &&
-      !jump &&
-      !exit &&
-      distance(position, room.cottage.screen.getWorldPosition(new Vector3())) <
-        1.85
-    );
+    )
+      return "prop";
   }
   function inReach() {
-    return propInReach() || dogInReach() || computerInReach();
+    return !!nearbyAction();
+  }
+  function feedDog() {
+    if (!room?.cottage || paused() || jump) return;
+    reset();
+    const target = room.cottage.serveAt;
+    pose.dogAction = "feed";
+    if (distance(position, target) < 0.055) pose.use = 0;
+    else {
+      route = findPath(game, target);
+      if (!route.length) cancelWalk();
+    }
+    wake();
   }
   function petDog() {
     if (!room?.cottage || paused() || jump) return;
@@ -283,7 +283,7 @@ export function startGame(
     if (delta.lengthSq() < 0.001)
       delta.set(Math.sin(view.yaw), 0, Math.cos(view.yaw));
     const target = dog.clone().add(delta.setLength(1.04));
-    pose.pet = true;
+    pose.dogAction = "pet";
     if (
       (reduced() || blocked(target.x, target.z)) &&
       distance(position, dog) < 1.35
@@ -306,7 +306,9 @@ export function startGame(
   function drawCottage(house: Building) {
     if (!house.cottage) return;
     const tag = game.project(house.prop.clone().add(new Vector3(0, 0.63, 0)));
-    profile.hidden = !tag || !!paused() || pose.pet || propInReach();
+    const action = nearbyAction();
+    profile.hidden =
+      !tag || !!paused() || !!pose.dogAction || action === "prop";
     if (tag) {
       profile.style.left = tag.x + "px";
       profile.style.top = tag.y + "px";
@@ -315,18 +317,25 @@ export function startGame(
     const point = game.project(
       house.cottage.worldPoint().add(new Vector3(0, 1.14, 0)),
     );
-    hearts.hidden = !point || !pose.pet || t === null || t < 0.21;
+    hearts.hidden =
+      !point ||
+      !pose.dogAction ||
+      t === null ||
+      t < (pose.dogAction === "feed" ? 0.64 : 0.21);
     if (point && !hearts.hidden) {
       hearts.style.left = point.x + "px";
       hearts.style.top = point.y + "px";
     }
     const label = dialog!.querySelector(".inspect span")!;
-    const action = computerInReach()
-      ? "Tiny Forest 플레이 ↗"
-      : dogInReach()
-        ? "강아지 쓰다듬기"
-        : "프로필 보기";
-    if (label.textContent !== action) label.textContent = action;
+    const text =
+      action === "computer"
+        ? "Tiny Forest 플레이 ↗"
+        : action === "feed"
+          ? "강아지에게 간식 주기"
+          : action === "pet"
+            ? "강아지 쓰다듬기"
+            : "프로필 보기";
+    if (label.textContent !== text) label.textContent = text;
   }
   // Keep the final contact pose while reading. Closing plays the release
   // portion of the same animation before returning control to the player.
@@ -354,9 +363,11 @@ export function startGame(
     pose.use = 0;
   }
   function read() {
-    if (!room || !dialog || !inReach()) return;
-    if (computerInReach()) return location.assign(tinyForestUrl);
-    if (dogInReach()) return petDog();
+    const action = nearbyAction();
+    if (!room || !dialog || !action) return;
+    if (action === "feed") return feedDog();
+    if (action === "computer") return location.assign(tinyForestUrl);
+    if (action === "pet") return petDog();
     if (room.cottage) return showProfile();
     reset();
     dialog.classList.remove("within-reach");
@@ -369,16 +380,21 @@ export function startGame(
   }
   function useItem(house: Building, dt: number) {
     if (pose.use === null) return;
-    if (pose.pet && house.cottage) {
+    if (pose.dogAction && house.cottage) {
       const dog = house.cottage.worldPoint();
-      const heading = Math.atan2(dog.x - position.x, dog.z - position.z);
+      const feeding = pose.dogAction === "feed";
+      const heading = feeding
+        ? house.facing +
+          house.cottage.turnToDog * MathUtils.smoothstep(pose.use, 0.21, 0.55)
+        : Math.atan2(dog.x - position.x, dog.z - position.z);
       pose.heading +=
         angleDelta(heading, pose.heading) *
         (reduced() ? 1 : 1 - Math.exp(-dt * 14));
-      pose.use += dt / (reduced() ? 1.25 : 2.25);
+      pose.use +=
+        dt / (feeding ? (reduced() ? 1.8 : 3.3) : reduced() ? 1.25 : 2.25);
       if (pose.use >= 1) {
         pose.use = null;
-        pose.pet = false;
+        pose.dogAction = null;
       }
       return;
     }
@@ -492,9 +508,11 @@ export function startGame(
       route.shift();
       if (!route.length) {
         if (
-          pose.pet &&
+          pose.dogAction &&
           room?.cottage &&
-          distance(position, room.cottage.worldPoint()) < 1.35
+          (pose.dogAction === "feed"
+            ? distance(position, room.cottage.serveAt) < 0.06
+            : distance(position, room.cottage.worldPoint()) < 1.35)
         ) {
           pose.moving = false;
           pose.use = 0;
@@ -692,6 +710,7 @@ export function startGame(
       if (room) {
         if (hit.house === room && hit.computer)
           return location.assign(tinyForestUrl);
+        if (hit.house === room && hit.bowl) return feedDog();
         if (hit.house === room && hit.dog) return petDog();
         if (hit.house === room && hit.feature) {
           if (room.cottage) return showProfile();
@@ -735,7 +754,8 @@ export function startGame(
         return;
       }
       if (e.code === "Escape") {
-        if (stepToProp || pose.pet || pose.use !== null) e.preventDefault();
+        if (stepToProp || pose.dogAction || pose.use !== null)
+          e.preventDefault();
         if (reading()) {
           dismiss();
           e.preventDefault();
