@@ -1,12 +1,8 @@
 ---
 import { Image } from "astro:assets";
-import backdrop from "../assets/forest/forest.webp";
 import cover from "../assets/portfolio/tiny-forest.webp";
 import farm from "../assets/portfolio/farm.webp";
 import skills from "../assets/portfolio/growth_timeline.webp";
-import puppy from "../assets/portfolio/puppy.webp";
-import telescope from "../assets/portfolio/telescope.webp";
-import stars from "../assets/portfolio/stars.webp";
 import matchichi from "../assets/portfolio/matchichi-home.png";
 import fish from "../assets/portfolio/domidomi.png";
 import exams from "../assets/portfolio/exams.webp";
@@ -28,22 +24,6 @@ const projects = [
       ["다음 목표를 보여 주는 숙련도","작업으로 쌓은 경험치와 다음 단계에서 배울 제작법을 한 화면에 표시합니다."],
     ],
     link:tinyForestUrl, action:"게임 플레이", note:"웹 버전은 새로고침하면 첫날부터 시작합니다.",
-  },
-  {
-    id:"forest", name:"예슬의 숲", type:"3D 탐험", role:"공간 기획 · 개발",
-    pictures:[
-      {image:puppy,label:"강아지를 쓰다듬는 장면"},
-      {image:telescope,label:"별빛 천문대에서 망원경 관찰"},
-      {image:stars,label:"별자리로 이어지는 기획 노트"},
-    ],
-    question:"마을을 걷다가\n글을 발견한다면?",
-    summary:"마을의 네 건물에 서로 다른 기록을 담았습니다. 어느 집에 들어가 무엇을 만질지 방문자가 정합니다.",
-    decisions:[
-      ["거리로 알려 주는 행동","물건 가까이 다가가면 할 수 있는 행동이 나타납니다. 집에 들어선 순간에는 방 전체를 먼저 둘러볼 수 있습니다."],
-      ["물건에서 이어지는 화면","책을 펼치면 글이 목차에, 망원경을 들여다보면 기획 노트가 별자리에 나타납니다."],
-      ["둘러보는 재미","집 안을 걷는 강아지를 쓰다듬으면 꼬리를 흔들고 하트가 떠오릅니다."],
-    ],
-    link:"/", action:"마을 탐험하기",
   },
   {
     id:"matchichi", name:"매치치", type:"사진 검색 서비스", role:"서비스 기획 · 개발",
@@ -83,13 +63,13 @@ const projects = [
   },
 ];
 ---
-<main id="_top" class="portfolio" style={`--forest:url("${backdrop.src}")`} data-pagefind-body>
+<main id="_top" class="portfolio"  data-pagefind-body>
   <header>
-    <a href="/" aria-label="마을로 돌아가기">
-      <svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16"/></svg>마을로
+    <a href="/" aria-label="블로그로 돌아가기">
+      <svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16"/></svg>블로그로
     </a>
     <h1>이예슬의 포트폴리오</h1>
-    <a href="/#profile">프로필
+    <a href="/about/">프로필
       <svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 19V5h7l2 3h9v11Z"/></svg>
     </a>
   </header>
@@ -167,7 +147,7 @@ const projects = [
   .portfolio {
     --paper:#fff8e6;--green:#285846;--ink:#34291e;
     min-height:100dvh;padding:0 clamp(18px,4.7vw,90px) 5vh;
-    background:linear-gradient(#121f37b3,#15323944 55%,#11232e8a),var(--forest) center/cover fixed;
+    background:linear-gradient(#121f37b3,#15323944 55%,#11232e8a),linear-gradient(135deg,#d9e8df,#b8cfc2) center/cover fixed;
     color:var(--ink);font-family:var(--sl-font);word-break:keep-all;
     display:flex;flex-direction:column;align-items:center;
   }
