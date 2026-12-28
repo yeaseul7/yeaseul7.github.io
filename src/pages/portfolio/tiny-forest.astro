@@ -1,0 +1,72 @@
+---
+import "../../styles/portfolio-case.css";
+import { Image } from "astro:assets";
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { tinyForest } from "../../data/portfolio";
+import { tinyForestUrl } from "../../data/tiny-forest";
+import farm from "../../assets/portfolio/tiny-forest/farm.png";
+import skills from "../../assets/portfolio/tiny-forest/growth_timeline.png";
+---
+<StarlightPage frontmatter={{
+  title: tinyForest.name, description: tinyForest.caption, tableOfContents: false, nocomment: true,
+}}>
+  <article class="home-page portfolio-case">
+    <a href="/portfolio/#tiny-forest">← 프로젝트 목록</a>
+    <header id="overview">
+      <h1>Tiny Forest</h1>
+      <p class="lead">숲에서 재료를 모아 도구를 만들고 작물을 키우는 픽셀 농장 게임</p>
+      <dl class="facts">
+        <div><dt>담당</dt><dd>게임 기획 · 개발</dd></div>
+        <div><dt>사용 기술</dt><dd>Godot 4 · GDScript</dd></div>
+        <div><dt>공개 버전</dt><dd>설치 없이 플레이하는 웹 데모</dd></div>
+        <div><dt>테스트</dt><dd><strong>화면 7종</strong> 자동 비교</dd></div>
+      </dl>
+      <div class="actions"><a href={tinyForestUrl}>게임하기 ↗</a><small>새로고침하면 첫날부터 다시 시작해요.</small></div>
+    </header>
+    <nav aria-label="Tiny Forest 목차">
+      <a href="#overview">게임 소개</a><a href="#day">첫날의 농장</a>
+      <a href="#skills">숙련도</a><a href="#test">화면 테스트</a>
+    </nav>
+    <Image format="png" src={tinyForest.artwork} alt="나무 아래 벤치에 앉은 주인공과 Tiny Forest 시작 메뉴" loading="eager" />
+
+    <section id="day">
+      <h2>첫날 가진 돈은 0원이다</h2>
+      <p>시금치를 심고 물을 주면 첫 수확까지 시간이 빈다. 이때 나뭇가지와 돌멩이를 주워 손도끼를 만들 수 있다. 농사에 집중하고 싶다면 수확한 시금치를 팔아 사도 된다.</p>
+      <figure>
+        <Image format="png" src={farm} alt="첫날 농장과 화면 아래 도구 퀵슬롯" />
+        <figcaption>첫날의 농장과 도구 퀵슬롯</figcaption>
+      </figure>
+      <h3>첫 수확으로 씨앗과 손도끼를 모두 사려면</h3>
+      <dl class="diagnosis budget">
+        <div><dt>+100원</dt><dd>일반 등급 시금치 5포기 판매</dd></div>
+        <div><dt>−50원</dt><dd>다음 농사에 쓸 씨앗 5개 구입</dd></div>
+        <div><dt>−50원</dt><dd>손도끼 1개 구입</dd></div>
+      </dl>
+      <p>직접 만드는 쪽을 택했다면 도구 값 50원이 남는다. 제작대를 설치하는 도중에 시금치가 다 자라면 수확 안내를 먼저 보여준다.</p>
+    </section>
+
+    <section id="skills">
+      <h2>다음에 만들 수 있는 도구를 미리 보여주기</h2>
+      <p>인벤토리에서 현재 숙련도와 다음 단계의 제작법을 함께 확인할 수 있다. 필요한 숙련도에 도달하면 재료를 모아 직접 만들거나 상점에서 완성품을 살 수 있다.</p>
+      <figure>
+        <Image format="png" src={skills} alt="농사 레벨 4의 쇠스랑, 씨앗, 스프링클러와 채종대 해금 화면" />
+        <figcaption>농사 레벨 4에서 열리는 씨앗과 농기구</figcaption>
+      </figure>
+    </section>
+
+    <section id="test">
+      <h2>같은 농장을 찍어도 달라지는 픽셀</h2>
+      <p>화면이 의도치 않게 바뀌었는지 확인하려고 농장과 인벤토리, 숙련도 안내 등 7개 화면을 자동으로 비교한다. 문제는 햇살과 빛 입자가 계속 움직인다는 점이었다.</p>
+      <ol class="steps">
+        <li><h3>빛의 움직임 고정</h3><p>테스트 장면에서만 햇살과 빛 입자를 1초 시점에 멈춘다. 게임을 플레이할 때는 그대로 움직인다.</p></li>
+        <li><h3>같은 조건으로 캡처</h3><p>해상도를 704 × 448로 맞추고 한국어와 기본 UI 배율로 각 화면을 찍는다.</p></li>
+        <li><h3>달라진 위치 확인</h3><p>기준 이미지와 RGB 값이 한 픽셀이라도 다르면 테스트가 실패한다. 바뀐 픽셀만 자홍색으로 표시한 이미지를 따로 저장한다.</p></li>
+      </ol>
+    </section>
+    <footer><a href="/portfolio/#tiny-forest">← 프로젝트 목록</a><a href={tinyForestUrl}>게임하기 ↗</a></footer>
+  </article>
+</StarlightPage>
+<style>
+  .portfolio-case section figure { margin-block: 1.5rem; }
+  .portfolio-case .budget div { grid-template-columns: 4.5rem 1fr; font-variant-numeric: tabular-nums; }
+</style>

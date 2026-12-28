@@ -1,9 +1,13 @@
 ---
+import PortfolioContent from "../components/PortfolioContent.astro";
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
 ---
 
 <StarlightPage frontmatter={{
   title: "이예슬 · 포트폴리오",
-  description: "Tiny Forest, 매치치, domidomi와 개발 기록을 소개합니다.",
+  description: "프론트엔드 개발자 이예슬의 경력과 프로젝트, 수상 및 학력.",
   tableOfContents: false,
-}} />
+  nocomment: true,
+}}>
+  <PortfolioContent />
+</StarlightPage>

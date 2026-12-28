@@ -10,7 +10,7 @@ const isPdfOnly = Astro.url.pathname === "/about/";
 ---
 
 <PageViews />
-{isHome || isPdfOnly ? null : <DefaultFooter />}
+{isHome || isPdfOnly || Astro.url.pathname.startsWith("/portfolio/") ? null : <DefaultFooter />}
 {
   data.nocomment || isPdfOnly ? null : (
     <div id="comments" class="comments">

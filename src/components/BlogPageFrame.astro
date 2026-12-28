@@ -1,16 +1,11 @@
 ---
 import PortfolioEntrance from "./PortfolioEntrance.astro";
 import DefaultPageFrame from "@astrojs/starlight/components/PageFrame.astro";
-const PortfolioContent = Astro.url.pathname === "/portfolio/"
-  ? (await import("./PortfolioContent.astro")).default
-  : undefined;
 ---
 
-{PortfolioContent ? <PortfolioContent /> : (
-  <DefaultPageFrame>
-    <slot name="header" slot="header" />
-    <slot name="sidebar" slot="sidebar" />
-    <slot />
-  </DefaultPageFrame>
-)}
-{!PortfolioContent && <PortfolioEntrance />}
+<DefaultPageFrame>
+  <slot name="header" slot="header" />
+  <slot name="sidebar" slot="sidebar" />
+  <slot />
+</DefaultPageFrame>
+{!Astro.url.pathname.startsWith("/portfolio/") && <PortfolioEntrance />}
